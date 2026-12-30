@@ -10,6 +10,14 @@ Three launchpad sites built on one engine, each on its own branch:
 
 `main` is the shared base: the NIGHTJAR code plus the story engine every branch uses.
 
+## Trying a branch on Railway
+
+Each branch is its own site. In Railway, add one service per branch from this repo (Settings → Source → Branch: `substrate`, `deadhand` or `witness`), each with its own volume at `/data`. Start on devnet:
+
+- `ADMIN_TOKEN` (a long random string), `CLUSTER=devnet`, `PUBLIC_URL` (the service's address)
+- Optional for a quick look: `EVENT_MINUTES=2` so fair events come often, `SILENCE_MINUTES=5` on DEADHAND so silos go quiet fast, `CHAPTERS_OPEN=10` to preview every chapter
+- Launch a few coins from `/admin` or `/launch`: the first is the founder, every later one becomes a district, silo or case file.
+
 ## The story engine (on every branch)
 
 - **Pre-written chapters with public hashes** (`story.js`, `story/chapters.json`). Every chapter's SHA-256 hash is public from day one at `/api/chapters`. The admin posts each hash on-chain with the Memo program from `/admin` (Story commitments). A chapter's text is only sent once its milestone is reached, and anyone can check it against the hash (`/verify`, or the button on the chapter).
