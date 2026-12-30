@@ -19,6 +19,23 @@ Three launchpad sites built on one engine, each on its own branch:
 
 Settings added: `EVENTS=off` stops events. `EVENT_MINUTES` (default 15) is the gap between events, `EVENT_LEAD_SLOTS` (default 300, about 2 minutes) how far ahead the seed block is. `SILENCE_MINUTES` (default 30) is DEADHAND's silence window. `CHAPTERS_OPEN=n` opens the first n chapters by hand for previews.
 
+## This branch: SUBSTRATE
+
+MF-7, the ledger machine in orbit since 1979, is rendering the world. The site is that world: a city at dusk.
+
+| On-chain (real) | In the story |
+|---|---|
+| A coin launched on the pad | A new district: a tower with its ticker. The founder (first coin) is the tallest, marked ★ |
+| The founder's bonding curve | Render integrity, 100% down to 0%. The city comes apart into wireframe and the ledger rains through the sky |
+| A coin's own curve | How much of its tower has de-rendered |
+| A buy | A sleeper wakes: a green ping on that tower |
+| A sell | A Warden pack flies to that district (bigger sells, bigger packs) |
+| Holders across the pad | "sleepers awake" |
+| Founder graduates | Wake: the view pulls back to MF-7 in orbit, guarded by Wardens |
+| Fair events (raid, glitch, surge) | A Warden raid, a render glitch or a sleeper surge on the district the block hash picks |
+
+Ten chapters in `story/chapters.json` ("the ledger") open at launch, holder, curve and event milestones.
+
 ---
 
 # NIGHTJAR
