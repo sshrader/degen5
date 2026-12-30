@@ -1,4 +1,5 @@
 'use strict';
+const BRAND_NAME = (() => { try { return JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'story', 'brand.json'), 'utf8')).name; } catch (e) { return 'NIGHTJAR'; } })();
 // Link-preview and share images (1200 x 630 PNG) in the terminal's look, drawn in plain JS with a VT323 glyph atlas.
 const fs = require('fs');
 const path = require('path');
@@ -114,7 +115,7 @@ function chrome(host, symbol) {
 }
 function siteCard({ host, symbol, mint, status }) {
   const l = chrome(host, '');
-  l.push({ text: 'NIGHTJAR', size: fit('NIGHTJAR', [224, 112], W - 100), color: 'hot', y: 112, align: 'center' });
+  l.push({ text: BRAND_NAME, size: fit(BRAND_NAME, [224, 112], W - 100), color: 'hot', y: 112, align: 'center' });
   const sub = status || 'JOIN THE ARRAY';
   l.push({ text: sub, size: fit(sub, [112, 80], W - 120), color: 'ph', y: 384, align: 'center' });
   if (symbol) l.push({ text: '$' + symbol, size: 40, color: 'hot', y: H - 76, x: 48, align: 'right' });
@@ -141,7 +142,7 @@ function antennaCard({ host, id, symbol, founderSymbol, founder, freq }) {
   const big = symbol ? '$' + symbol : id;
   l.push({ text: founder ? 'THE FOUNDER' : 'ANTENNA ON THE ARRAY', size: 80, color: 'ph', x: 72, y: 150 });
   l.push({ text: big, size: fit(big, [224, 112, 80], 760), color: 'hot', x: 72, y: 250 });
-  l.push({ text: founder ? 'the source of the array, ' + freq + ' MHz' : 'relaying to NIGHTJAR from ' + freq + ' MHz', size: 40, color: 'dim', x: 72, y: 470 });
+  l.push({ text: founder ? 'the source of the array, ' + freq + ' MHz' : 'relaying to ' + BRAND_NAME + ' from ' + freq + ' MHz', size: 40, color: 'dim', x: 72, y: 470 });
   const top = founder ? 170 : 210, bt = top - (500 - top) * 0.12 - 4;
   const shapes = [{ segs: mastSegs(1010, 500, top, 150, 22, founder ? 8 : 7), w: 4, color: founder ? 'hot' : 'ph' }, { segs: [[1010, bt, 1010, bt]], w: 15, color: founder ? 'hot' : 'red' }];
   return render(l, 0, shapes);
