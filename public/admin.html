@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin · NIGHTJAR</title>
+<meta name="theme-color" content="#05060c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/matrix.css">
+</head>
+<body class="adm">
+<div class="crt">
+  <header class="bar">
+    <span class="host">nightjar <span class="dim">admin</span></span>
+    <span>Network <b id="net">–</b></span>
+    <button type="button" class="ghost sm" id="wbtn">Connect wallet</button>
+  </header>
+
+  <main class="admin">
+    <section class="panel" id="signin">
+      <h1>Launcher</h1>
+      <p class="d">Enter the <code>ADMIN_TOKEN</code> set on the server. It stays in this tab only and is never saved.</p>
+      <form class="row" id="tokform"><input type="password" id="tok" placeholder="Admin token" autocomplete="off" aria-label="Admin token"><button type="submit">Unlock</button></form>
+      <p class="msg" id="msg" role="status"></p>
+    </section>
+
+    <div id="tools" hidden>
+      <section class="panel" id="vispanel">
+        <h2>Visitors</h2>
+        <div class="visgrid">
+          <div><span>pages open now</span><b id="v-now">–</b></div>
+          <div><span>unique today</span><b id="v-today">–</b></div>
+          <div><span>yesterday</span><b id="v-yest">–</b></div>
+          <div><span>last 7 days</span><b id="v-7">–</b></div>
+          <div><span>last 30 days</span><b id="v-30">–</b></div>
+          <div><span>all time</span><b id="v-all">–</b></div>
+          <div><span>page views today</span><b id="v-views">–</b></div>
+        </div>
+        <div class="vischart" id="v-chart" role="img" aria-label="Unique visitors per day, last 14 days"></div>
+        <p class="d">Unique browsers that opened the main page (UTC days). Each browser keeps a random id; only a scrambled copy is stored, never an IP address. Updates every 30 seconds.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Launch a coin</h2>
+        <div class="venues" role="group" aria-label="Launchpad">
+          <button type="button" class="venue on" data-v="launchlab" aria-pressed="true">Raydium LaunchLab<small>Bonding curve, then a Raydium pool</small></button>
+          <button type="button" class="venue" data-v="pump" aria-pressed="false">pump.fun<small id="pumpnote">Bonding curve on pump.fun</small></button>
+        </div>
+        <p class="d" id="vfee"></p>
+        <div class="grid2">
+          <label>Coin name<input type="text" id="nm" maxlength="32" placeholder="NIGHTJAR"></label>
+          <label>Ticker<input type="text" id="tk" maxlength="10" placeholder="NIGHTJAR"></label>
+          <label>Image<input type="file" id="img" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+          <label>First buy (SOL)<input type="text" id="buy" value="0.1" inputmode="decimal"><small id="buyhint"></small></label>
+          <label class="wide">Description<textarea id="ds" maxlength="500" rows="3" placeholder="Every night at 03:00 UTC since 1977, NIGHTJAR reads five numbers. Last month it read this address. Fiction; a meme with no utility."></textarea></label>
+          <label>X / Twitter<input type="text" id="tw" maxlength="120" placeholder="@nightjar6977"></label>
+          <label>Website<input type="text" id="ws" maxlength="120" placeholder="https://"></label>
+          <label>After launch<select id="after"><option value="">Stay on this page</option><option value="gmgn">Open the coin on GMGN</option><option value="padre">Open the coin on Padre</option></select><small id="afterhint"></small></label>
+        </div>
+        <div class="row"><span class="thumb" id="thumb" aria-hidden="true"></span><button type="button" id="rev">Review launch</button><button type="button" class="ghost" id="air" hidden>Get 1 devnet SOL</button></div>
+        <div class="review" id="review" hidden>
+          <p class="h" id="rvtext"></p>
+          <p class="d" id="rvnote"></p>
+          <div class="row"><button type="button" id="go">Launch</button><button type="button" class="ghost" id="edit">Edit</button></div>
+        </div>
+        <div class="steps" id="log"></div>
+        <div id="results"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Transmit in Morse</h2>
+        <p class="d">NIGHTJAR keys your message out in Morse on every open receiver within a few seconds: tones for anyone with sound on, the carrier pulsing on the band, and the letters decoding in the terminal. Visitors who arrive within 15 minutes hear it too, and anyone can replay the latest with the <code>morse</code> command.</p>
+        <label class="wide">Message<textarea id="mtext" maxlength="120" rows="2" placeholder="THE LEDGER IS OPEN"></textarea></label>
+        <p class="d"><span id="mcount">0 / 120</span>  <span id="mbad" class="err"></span></p>
+        <pre class="mprev" id="mprev" aria-label="Morse preview"></pre>
+        <div class="row"><button type="button" class="ghost" id="mhear">Hear it first</button><button type="button" id="msend">Transmit</button><button type="button" class="ghost warn" id="mclear">Clear message</button><span class="msg" id="mmsg" role="status"></span></div>
+        <p class="d" id="mnow">On air: –</p>
+      </section>
+
+      <section class="panel">
+        <h2>Creator signals</h2>
+        <p class="d">Creators who connect the wallet they launched with on their coin's antenna page can send short signals (40 characters, no links, handles or addresses, one every 30 seconds) that relay to the founder tower on every open receiver. Remove one, or mute an antenna, here. <code>SIGNALS=off</code> in Railway switches them off.</p>
+        <div class="row"><button type="button" class="ghost" id="rrefresh">Refresh</button><span class="msg" id="rlmsg" role="status"></span></div>
+        <ul class="antlog" id="rlist"></ul>
+      </section>
+
+      <section class="panel">
+        <h2>Story commitments</h2>
+        <p class="d">Every chapter of the story is written before launch. Post each chapter's hash on-chain once, before go-live: your wallet signs a small Memo transaction (a fraction of a cent). When a chapter opens, anyone can hash its text and check it against the memo. The verify page lists them all at <a href="/verify" target="_blank" rel="noopener">/verify</a>.</p>
+        <div class="row"><button type="button" class="ghost" id="memoload">Refresh</button><span class="msg" id="memomsg" role="status"></span></div>
+        <ul class="antlog" id="memolist"></ul>
+      </section>
+
+      <section class="panel">
+        <h2>Posts for X</h2>
+        <p class="d">Ready-made posts built from what the station is doing: Morse messages, interruptions, recordings, new antennas, tonight's countdown and more. Click one and X opens with it filled in.</p>
+        <div class="row"><a class="btnlink" href="/admin/xpost" target="_blank" rel="noopener">Open posts for X</a></div>
+      </section>
+
+      <section class="panel">
+        <h2>Teaser</h2>
+        <p class="d">Before the countdown, run the station as a mystery: the main page shows no coins, no contract address and no launch pad, the founder mast stands unlit, and recordings (mostly the 30-second reels) play every two or three minutes. People can find it and follow it. It ends when its time runs out, when you end it, or when a countdown reaches go-live.</p>
+        <div class="row">
+          <label class="inline">Run it <select id="tfor"><option value="">until I end it</option><option value="12">for 12 hours</option><option value="24">for 24 hours</option><option value="48">for 48 hours</option></select></label>
+          <button type="button" id="tstart">Start teaser</button><button type="button" class="ghost warn" id="tend">End teaser</button><span class="msg" id="tmsg" role="status"></span>
+        </div>
+        <p class="d" id="tnow">Now: off.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Countdown to go-live</h2>
+        <p class="d">Before you go live (24 to 36 hours works well), every open receiver counts down to the go-live time and plays damaged recordings more often. At 36, 30, 24, 18, 12, 9, 6, 3, 2 and 1 hours, then 30, 15, 10, 5 and 1 minutes, the station broadcasts the countdown (chimes and a spoken line; the big marks also go full screen), and it counts the last ten seconds out loud. Starting pre-launch also writes a campaign of posts for X down to go-live: see <a href="/admin/xpost" target="_blank" rel="noopener">Posts for X</a>. At go-live, every receiver that is counting down gets a burst of static and the station announces itself on screen. Then recordings go back to every 4 to 8 minutes.</p>
+        <div class="row">
+          <label class="inline">Go live at <input type="datetime-local" id="pwhen"></label>
+          <label class="inline">Recordings about every <select id="pevery"><option value="1">1 minute</option><option value="2" selected>2 minutes</option><option value="3">3 minutes</option><option value="5">5 minutes</option></select></label>
+        </div>
+        <div class="row"><button type="button" id="pstart">Start pre-launch</button><button type="button" class="ghost" id="ptest">Run a 10-minute test countdown</button><button type="button" class="ghost warn" id="pclear">End pre-launch</button><span class="msg" id="pmsg" role="status"></span></div>
+        <p class="d" id="pnow">Now: off.</p>
+
+        <p class="d">The test runs the real thing on every open receiver, ten minutes from now: marks at 10, 5, 4, 3, 2 and 1 minutes and 30 seconds (10, 5 and 1 also go full screen), the spoken final count and go-live. It writes no posts for X. End pre-launch stops it.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Damaged recordings</h2>
+        <p class="d">Worn voice tapes (a few seconds) and reels (about 30 seconds: an operator reaching out, with hints about the story) that play from one of the towers, with the transcript typing out in the terminal. They already surface on their own on every open receiver (the first about a minute after the page opens, then every 4 to 8 minutes); this plays one for everyone right now. Visitors only hear them with sound on, but everyone sees the transcript.</p>
+        <div class="row">
+          <label class="inline">Tape <select id="rtape"><option value="">Random</option><option value="1">Tape 01: This is relay ten. — The buoy is still tr- t…</option><option value="2">Tape 02: If anyone can hear this — the pad is not fin…</option><option value="3">Tape 03: Nineteen seventy seven. — Third night. — The…</option><option value="4">Tape 04: Do not answer the station. — Just wr- write …</option><option value="5">Tape 05: We switched it off. — It kept re- reading.</option><option value="6">Tape 06: Receivers, stand by. — Stand by. — The found…</option><option value="7">Tape 07: Six point nine seven seven. — Six point nine…</option><option value="8">Tape 08: Whoever is reading the ledger — it counts — …</option><option value="9">Tape 09: The masts are an- answering. — I do not know…</option><option value="10">Tape 10: Tape four. — Night shift. — Three A M. — It …</option><option value="11">Tape 11: Copy. — Copy. — Repeat the last group. — I l…</option><option value="12">Tape 12: There is a second carrier — under ours. — It…</option><option value="13">Tape 13: If you are hearing this — the array is gr- g…</option><option value="14">Tape 14: Do not — tune away.</option><option value="15">Tape 15: Operator, log the time. — Log the ti—</option><option value="16">Tape 16: End of ta- tape.</option><option value="17">Reel 1: This is relay ten. — If anyone is receiving,…</option><option value="18">Reel 2: Operator’s log. — The pad has four pages. — …</option><option value="19">Reel 3: There is a second carrier under ours. — Six …</option><option value="20">Reel 4: Hello? — Hello. Is this thing on? — If you a…</option></select></label>
+          <button type="button" id="rnow">Play for everyone now</button><span class="msg" id="rmsg" role="status"></span>
+        </div>
+        <p class="d">Set <code>RECORDINGS=off</code> in Railway to stop them.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Background transmissions</h2>
+        <p class="d">While these are on, every open receiver plays a random short transmission between broadcasts: a damaged tape recording (a worn, cut-up voice from one of the towers), a few stray number groups, a phrase in Morse, a single spoken line, a call sign in the phonetic alphabet, or a burst of static. They are quieter than the real broadcast, move the band, and only make sound for visitors who turned sound on.</p>
+        <div class="row">
+          <div class="seg" role="group" aria-label="Background transmissions"><button type="button" id="airon" aria-pressed="false">On</button><button type="button" id="airoff" aria-pressed="true">Off</button></div>
+          <label class="inline">About every <select id="airevery"><option value="2">2 minutes</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></label>
+          <button type="button" id="airsave">Save</button><span class="msg" id="airmsg" role="status"></span>
+        </div>
+        <p class="d" id="airnow">Now: off.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Interrupt the station</h2>
+        <p class="d">Every open receiver cuts to NIGHTJAR's test pattern within a few seconds: an alert tone, your message crawling along the bottom, and the flat voice reading it for anyone with sound on. Visitors who arrive within 15 minutes see it too. Up to 200 characters, plain text.</p>
+        <label class="wide">Message<textarea id="itext" maxlength="200" rows="2" placeholder="THE BUOY HAS MOVED. RECEIVERS, CHECK YOUR POSITION."></textarea></label>
+        <p class="d"><span id="icount">0 / 200</span></p>
+        <div class="row presets" id="ipresets">
+          <button type="button" class="ghost sm" data-t="THE BUOY HAS MOVED. RECEIVERS, CHECK YOUR POSITION.">The buoy has moved</button>
+          <button type="button" class="ghost sm" data-t="A SECOND CARRIER HAS BEEN HEARD ON 6.978. IT IS NOT NIGHTJAR.">Second carrier</button>
+          <button type="button" class="ghost sm" data-t="NIGHTJAR WILL READ EARLY TONIGHT. ALL RECEIVERS, STAY TUNED.">Reading early</button>
+          <button type="button" class="ghost sm" data-t="THE ARRAY IS GROWING. EVERY NEW RECEIVER BRINGS THE NEXT PAGE CLOSER.">The array is growing</button>
+        </div>
+        <div class="row"><button type="button" id="isend">Interrupt</button><button type="button" class="ghost warn" id="iclear">Clear interruption</button><span class="msg" id="imsg" role="status"></span></div>
+        <p class="d" id="inow">Last interruption: –</p>
+        <div class="row"><button type="button" class="ghost" id="bnow">Play the broadcast for everyone now</button><span class="msg" id="bmsg" role="status"></span></div>
+        <p class="d">Every open receiver plays tonight's chimes and numbers at once (handy during an X Space or a milestone). Visitors who arrive within 10 minutes hear it too.</p>
+        <p class="d">Automatic interruptions (a page decoding, graduation, a strong buy or heavy sell of 5 SOL or more, holder milestones) are <b id="iauto">on</b>. Set <code>AUTO_INTERRUPTS=off</code> in Railway to stop them, or <code>INTERRUPTS=off</code> to stop every interruption.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Coins and sessions</h2>
+        <p class="d">The newest coin drives the NIGHTJAR decode, unless <code>TOKEN_CA</code> is set. Preview story levels with <code>BREACH_LEVEL</code> (0 to 9). Showing now: <code id="showing">–</code></p>
+        <div id="list"></div>
+        <details><summary>List a coin that launched but was not listed</summary>
+          <p class="d">The server reads the launch transaction from the chain before it saves anything.</p>
+          <div class="grid2">
+            <label>Coin name<input type="text" id="aname" maxlength="32"></label>
+            <label>Ticker<input type="text" id="asym" maxlength="10"></label>
+            <label class="wide">Mint address<input type="text" id="amint"></label>
+            <label class="wide">Launch transaction signature<input type="text" id="asig"></label>
+          </div>
+          <div class="row"><button type="button" id="attach">List coin</button><span class="msg" id="amsg" role="status"></span></div>
+        </details>
+      </section>
+
+      <section class="panel">
+        <h2>Fees</h2>
+        <p class="d">Connect the wallet you launched from. LaunchLab fees collect in one vault per wallet. Each pump.fun coin with a fee split has its own vault, and Pay out sends every shareholder their part.</p>
+        <div class="row"><button type="button" id="feechk">Check fees</button></div>
+        <div id="feelist"></div>
+        <div class="steps" id="feelog"></div>
+        <details><summary>LaunchLab platform account</summary>
+          <p class="d">One time per network. The connected wallet owns the platform and receives its trade fee. Then set <code>PLATFORM_ID</code> to the address shown and redeploy. Current: <code id="platid">–</code></p>
+          <div class="grid2">
+            <label>Platform fee %<input type="text" id="pfee" value="0.5"></label>
+            <label>Creator fee %<input type="text" id="cfee" value="0.5"></label>
+          </div>
+          <div class="row"><button type="button" id="mkplat">Create platform</button><button type="button" class="ghost" id="claimplat">Claim platform fees</button></div>
+          <div class="steps" id="plog"></div>
+        </details>
+      </section>
+    </div>
+  </main>
+  <p class="footnote">Launching creates real coins and spends real SOL on mainnet. Every transaction is signed in your own wallet after a dry run.</p>
+</div>
+<script src="/launch.js"></script>
+<script src="/admin.js"></script>
+</body>
+</html>

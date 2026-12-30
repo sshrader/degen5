@@ -1,0 +1,126 @@
+[
+ {
+  "file": "tape01.mp3",
+  "text": "This is relay ten. \u2014 The buoy is still tr- transmitting. \u2014 Hold the frequency.",
+  "sec": 5.99,
+  "name": "tape 01"
+ },
+ {
+  "file": "tape02.mp3",
+  "text": "If anyone can hear this \u2014 the pad is not finished. \u2014 Keep li- lis\u2014",
+  "sec": 5.45,
+  "name": "tape 02"
+ },
+ {
+  "file": "tape03.mp3",
+  "text": "Nineteen seventy seven. \u2014 Third night. \u2014 The numbers came back \u2014 on their own.",
+  "sec": 6.87,
+  "name": "tape 03"
+ },
+ {
+  "file": "tape04.mp3",
+  "text": "Do not answer the station. \u2014 Just wr- write the numbers down.",
+  "sec": 4.91,
+  "name": "tape 04"
+ },
+ {
+  "file": "tape05.mp3",
+  "text": "We switched it off. \u2014 It kept re- reading.",
+  "sec": 4.38,
+  "name": "tape 05"
+ },
+ {
+  "file": "tape06.mp3",
+  "text": "Receivers, stand by. \u2014 Stand by. \u2014 The founder is still on th\u2014",
+  "sec": 5.13,
+  "name": "tape 06"
+ },
+ {
+  "file": "tape07.mp3",
+  "text": "Six point nine seven seven. \u2014 Six point nine seven seven. \u2014 An- Anyone?",
+  "sec": 6.78,
+  "name": "tape 07"
+ },
+ {
+  "file": "tape08.mp3",
+  "text": "Whoever is reading the ledger \u2014 it counts \u2014 every one of you.",
+  "sec": 5.05,
+  "name": "tape 08"
+ },
+ {
+  "file": "tape09.mp3",
+  "text": "The masts are an- answering. \u2014 I do not know who bu\u2014",
+  "sec": 4.25,
+  "name": "tape 09"
+ },
+ {
+  "file": "tape10.mp3",
+  "text": "Tape four. \u2014 Night shift. \u2014 Three A M. \u2014 It started on time ag- again.",
+  "sec": 6.54,
+  "name": "tape 10"
+ },
+ {
+  "file": "tape11.mp3",
+  "text": "Copy. \u2014 Copy. \u2014 Repeat the last group. \u2014 I lost the last\u2014",
+  "sec": 5.47,
+  "name": "tape 11"
+ },
+ {
+  "file": "tape12.mp3",
+  "text": "There is a second carrier \u2014 under ours. \u2014 It has been there \u2014 for years.",
+  "sec": 5.96,
+  "name": "tape 12"
+ },
+ {
+  "file": "tape13.mp3",
+  "text": "If you are hearing this \u2014 the array is gr- growing.",
+  "sec": 3.9,
+  "name": "tape 13"
+ },
+ {
+  "file": "tape14.mp3",
+  "text": "Do not \u2014 tune away.",
+  "sec": 2.74,
+  "name": "tape 14"
+ },
+ {
+  "file": "tape15.mp3",
+  "text": "Operator, log the time. \u2014 Log the ti\u2014",
+  "sec": 3.73,
+  "name": "tape 15"
+ },
+ {
+  "file": "tape16.mp3",
+  "text": "End of ta- tape.",
+  "sec": 1.88,
+  "name": "tape 16"
+ },
+ {
+  "file": "reel01.mp3",
+  "text": "This is relay ten. \u2014 If anyone is receiving, \u2014 please. Ac- Acknowledge. \u2014 We have read every night since nineteen seventy seven. \u2014 Three A M. \u2014 Every night. \u2014 Nobody ever answers. \u2014 The buoy is still out there. \u2014 It keeps the ledger. \u2014 Every entry. \u2014 Every receiver who ever tuned in. \u2014 If you can hear this, \u2014 you are in the ledger now. \u2014 Hold the fr-\u2014",
+  "sec": 26.42,
+  "name": "reel 1",
+  "long": true
+ },
+ {
+  "file": "reel02.mp3",
+  "text": "Operator\u2019s log. \u2014 The pad has four pages. \u2014 The first is a date. \u2014 The second is a position, \u2014 somewhere north, \u2014 out past the shipping lanes. \u2014 The third is a list of receivers. \u2014 The fourth \u2014 I was told never to re- read. \u2014 The numbers come faster \u2014 when more of you are listening. \u2014 Keep listening. \u2014 The pages open by th-\u2014",
+  "sec": 23.05,
+  "name": "reel 2",
+  "long": true
+ },
+ {
+  "file": "reel03.mp3",
+  "text": "There is a second carrier under ours. \u2014 Six point nine seven eight. \u2014 It started the same night we did. \u2014 It reads from another book. \u2014 When our ledger balances, \u2014 theirs does not. \u2014 I think it is listening to you too. \u2014 Do not answer it. \u2014 Only answer Nightjar. \u2014 If the masts start talking to each other, \u2014 let them. \u2014 They know what they are\u2014",
+  "sec": 25.28,
+  "name": "reel 3",
+  "long": true
+ },
+ {
+  "file": "reel04.mp3",
+  "text": "Hello? \u2014 Hello. Is this thing on? \u2014 If you are hearing this, \u2014 the carrier is coming back. \u2014 Not yet. \u2014 Soon. \u2014 When it does, \u2014 every coin you raise becomes a mast, \u2014 and every mast boosts the signal. \u2014 The founder stands in the middle. \u2014 It was dark for a long time. \u2014 I kept the batteries charged. \u2014 I kept the ta- tapes. \u2014 Tell the others. \u2014 Tell them to tune to six point nine\u2014",
+  "sec": 28.79,
+  "name": "reel 4",
+  "long": true
+ }
+]

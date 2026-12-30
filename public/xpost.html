@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Posts for X · NIGHTJAR admin</title>
+<meta name="theme-color" content="#05060c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/matrix.css">
+</head>
+<body class="adm">
+<div class="crt">
+  <header class="bar">
+    <span class="host">nightjar <span class="dim">posts for X</span></span>
+    <a class="ghost sm" href="/admin">back to admin</a>
+  </header>
+  <main class="admin">
+    <section class="panel" id="signin">
+      <h1>Posts for X</h1>
+      <p class="d">Enter the <code>ADMIN_TOKEN</code>. It stays in this tab only and is never saved.</p>
+      <form class="row" id="tokform"><input type="password" id="tok" placeholder="Admin token" autocomplete="off" aria-label="Admin token"><button type="submit">Unlock</button></form>
+      <p class="msg" id="msg" role="status"></p>
+    </section>
+    <section class="panel" id="tools" hidden>
+      <h1>Posts for X</h1>
+      <p class="d">Drafts built from what the station is doing right now. Edit any of them, then press <b>Post on X</b>: X opens with the text filled in, and nothing goes out until you press Post there. It's free, with no X API. Posts you open get marked, so you don't post one twice.</p>
+      <div class="row">
+        <button type="button" id="refresh">Refresh</button>
+        <label class="inline"><input type="checkbox" id="hideposted" checked> Hide posted</label>
+        <label class="inline"><input type="checkbox" id="linkall"> Add the site link to every post</label>
+        <span class="msg" id="tmsg" role="status"></span>
+      </div>
+      <p class="d" id="count"></p>
+    </section>
+    <section class="panel" id="camp" hidden>
+      <h2>Countdown campaign</h2>
+      <p class="d" id="campsum"></p>
+      <div class="row" id="autorow">
+        <label class="inline"><input type="checkbox" id="auto"> Auto-post each one when it's due</label>
+        <span class="msg" id="cmsg" role="status"></span>
+      </div>
+      <p class="d" id="autonote"></p>
+      <div id="camplist"></div>
+    </section>
+    <section class="panel" id="otherhead" hidden><h2>Other posts</h2><p class="d">Built from what the station is doing right now. Post any time.</p></section>
+    <div id="list"></div>
+  </main>
+</div>
+<script src="/xpost.js"></script>
+</body>
+</html>

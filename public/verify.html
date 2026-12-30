@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify the story and every event</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+  @font-face { font-family: 'VT323'; src: url('/fonts/vt323.woff2') format('woff2'); }
+  body { margin: 0; background: #05070a; color: #dfe7ea; font: 17px/1.5 ui-sans-serif, system-ui, sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font: 44px 'VT323', monospace; letter-spacing: 2px; margin: 0 0 6px; color: #fff; }
+  h2 { font: 30px 'VT323', monospace; letter-spacing: 1px; margin: 40px 0 8px; color: #7fe7ff; }
+  p { max-width: 70ch; color: #b8c4c8; }
+  code, .mono { font: 14px ui-monospace, monospace; word-break: break-all; }
+  .card { border: 1px solid #22313a; padding: 14px 16px; margin: 12px 0; background: #0a1016; }
+  .card b { color: #fff; }
+  .ok { color: #3dff6e; } .bad { color: #ff5a4c; } .dim { color: #7c8b91; }
+  a { color: #7fe7ff; }
+  pre { background: #000; padding: 12px; overflow: auto; font: 14px ui-monospace, monospace; color: #b8c4c8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Check it yourself</h1>
+  <p>Nothing on this site asks you to trust the server. The story was hashed before launch, and every random event was decided by a Solana block that didn't exist yet when the event was announced. This page redoes every check in your own browser.</p>
+
+  <h2>Chapters</h2>
+  <p>Each chapter's hash is public from the start, and can be posted on-chain as a memo before it opens. The hash is SHA-256 of the chapter's id, title and text, joined by newlines.</p>
+  <div id="chapters"><p class="dim">Loading…</p></div>
+
+  <h2>Events</h2>
+  <p>Each event names a future slot and freezes its list of coins before the block exists. The seed is SHA-256 of the block hash, a colon and the event id. The first 12 hex digits of the seed, as a number, mod the number of coins, pick the coin. Compare the block hash with any Solana explorer.</p>
+  <pre>seed  = sha256(blockhash + ":" + eventId)
+index = parseInt(seed.slice(0, 12), 16) mod nodes.length</pre>
+  <div id="events"><p class="dim">Loading…</p></div>
+</main>
+<script>
+(function () {
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  async function sha256(t) { var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }
+  var cluster = 'devnet';
+  fetch('/api/state').then(function (r) { return r.json(); }).then(function (s) { cluster = s.cluster; }).catch(function () {}).finally(function () {
+    var q = cluster === 'mainnet' ? '' : '?cluster=devnet';
+    fetch('/api/chapters').then(function (r) { return r.json(); }).then(async function (d) {
+      var box = document.getElementById('chapters'); box.textContent = '';
+      for (var c of d.chapters) {
+        var card = el('div', 'card');
+        card.appendChild(el('b', null, 'Chapter ' + c.n + (c.open ? ': ' + c.title : ' (sealed until: ' + c.needs + ')')));
+        card.appendChild(el('div', 'mono dim', 'published hash ' + c.hash));
+        if (c.memo) { var a = el('a', null, 'memo transaction on-chain'); a.href = 'https://explorer.solana.com/tx/' + c.memo + q; a.target = '_blank'; a.rel = 'noopener'; card.appendChild(a); }
+        if (c.open) {
+          card.appendChild(el('p', null, c.text));
+          var h = await sha256(c.id + '\n' + c.title + '\n' + c.text);
+          card.appendChild(el('div', 'mono ' + (h === c.hash ? 'ok' : 'bad'), (h === c.hash ? 'MATCH: ' : 'NO MATCH: ') + h));
+        }
+        box.appendChild(card);
+      }
+    });
+    fetch('/api/events').then(function (r) { return r.json(); }).then(async function (d) {
+      var box = document.getElementById('events'); box.textContent = '';
+      if (!d.events.length) box.appendChild(el('p', 'dim', 'No events yet.'));
+      for (var e of d.events) {
+        var card = el('div', 'card');
+        card.appendChild(el('b', null, e.id + ' · ' + e.kind + ' · ' + (e.state === 'pending' ? 'waiting for slot ' + e.targetSlot.toLocaleString() : 'resolved')));
+        card.appendChild(el('div', 'mono dim', 'announced ' + new Date(e.at).toISOString() + ' · target slot ' + e.targetSlot + ' · ' + e.nodes.length + ' coins frozen: ' + e.nodes.map(function (n, i) { return i + ':' + (n.symbol ? '$' + n.symbol : n.mint.slice(0, 6)); }).join(' ')));
+        if (e.state === 'resolved') {
+          var a = el('a', 'mono', 'block ' + e.blockSlot + ' · hash ' + e.blockhash); a.href = 'https://explorer.solana.com/block/' + e.blockSlot + q; a.target = '_blank'; a.rel = 'noopener'; card.appendChild(el('div', null)).appendChild(a);
+          var seed = await sha256(e.blockhash + ':' + e.id), idx = Number(BigInt('0x' + seed.slice(0, 12)) % BigInt(e.nodes.length));
+          var hit = e.nodes[idx];
+          var ok = seed === e.seed && idx === e.index;
+          card.appendChild(el('div', 'mono ' + (ok ? 'ok' : 'bad'), (ok ? 'MATCH: ' : 'NO MATCH: ') + 'seed ' + seed.slice(0, 24) + '… → index ' + idx + ' → ' + (hit.symbol ? '$' + hit.symbol : hit.mint)));
+        }
+        box.appendChild(card);
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

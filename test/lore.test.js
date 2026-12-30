@@ -1,0 +1,30 @@
+'use strict';
+// NIGHTJAR story levels from the coin's numbers.
+const assert = require('assert');
+const lore = require('../lore.js');
+const L = (s) => lore.levelNow(s);
+assert.strictEqual(L(null), 0, 'no coin, no breach');
+assert.strictEqual(L({ coin: {}, curve: { progress: 19.9 } }), 0);
+assert.strictEqual(L({ coin: {}, curve: { progress: 20 } }), 1, 'firewall 1 at 20%');
+assert.strictEqual(L({ coin: {}, curve: { progress: 79 } }), 3);
+assert.strictEqual(L({ coin: {}, curve: { progress: 99.9, complete: false }, mcapUsd: 9e9 }), 4, 'market cap does nothing before graduation');
+assert.strictEqual(L({ coin: {}, curve: { progress: 100, complete: true }, mcapUsd: 100000 }), 5, 'graduation opens the core');
+assert.strictEqual(L({ coin: {}, curve: { progress: 100, complete: true }, mcapUsd: 1e6 }), 7, 'vault 2 at $1M');
+assert.strictEqual(L({ coin: {}, curve: null, venue: 'dex', mcapUsd: 3e7 }), 9, 'a DEX coin counts as graduated');
+const b = lore.breachOf({ coin: {}, curve: { progress: 63 } }, 3);
+assert.deepStrictEqual([b.stage, b.firewalls, b.next.id, b.next.need], ['curve', 3, 4, '80% decoded']);
+const logs = lore.logsFor(2, null);
+assert.ok(logs[2].text && logs[3].text === undefined && logs.length === 10, 'sealed logs carry no text');
+assert.ok(lore.LEVELS.every((l, i) => l.id === i), 'level ids are in order');
+// The next log decrypts as the curve approaches it, never past 75%, and hidden letters never leave the server.
+const t0 = lore.teaser(2, { coin: {}, curve: { progress: 40 } }), t5 = lore.teaser(2, { coin: {}, curve: { progress: 50 } }), t9 = lore.teaser(2, { coin: {}, curve: { progress: 59.9 } });
+const shown = (t) => (t.partial.match(/[^\s\u2591]/g) || []).length, total = (t) => (t.partial.match(/\S/g) || []).length;
+assert.strictEqual(t5.id, 3); assert.strictEqual(t5.pct, 50);
+assert.strictEqual(shown(t0), 0, 'nothing shown at the last level');
+assert.ok(Math.abs(shown(t5) / total(t5) - 0.5) < 0.02, 'half shown halfway');
+assert.ok(shown(t9) / total(t9) <= 0.75 + 1e-9, 'capped at 75%');
+assert.ok(!t9.partial.includes('The tenth receiver is not a person. It is the array. It is us.'), 'the full last line is not given away');
+assert.deepStrictEqual(lore.teaser(2, { coin: {}, curve: { progress: 50 } }), t5, 'the same letters every time');
+const vt = lore.teaser(5, { coin: {}, curve: { progress: 100, complete: true }, mcapUsd: 125000 });
+assert.strictEqual(vt.pct, 50, 'vault 1 halfway at $125K');
+console.log('Lore passes');

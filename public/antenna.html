@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!--HEAD-->
+<meta name="theme-color" content="#05060c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/matrix.css">
+</head>
+<body class="adm antp">
+<div class="crt" id="ant" data-key="">
+  <header class="bar">
+    <a class="host" href="/">nightjar <span class="dim">6.977 MHz receiver</span></a>
+    <a class="ghost sm backrx" href="/">back to the receiver</a>
+  </header>
+  <main class="antmain">
+    <section class="antview" aria-hidden="true">
+      <svg viewBox="0 0 300 380" class="antsvg">
+        <g class="antmast" stroke-linecap="round" fill="none">
+          <path class="legs" d="M95 350L142 82M205 350L158 82M95 350L205 350M150 82L150 50M126 96L174 96"></path>
+          <path class="brace" d="M100.9 316.5L199.1 316.5M106.8 283L193.2 283M112.6 249.5L187.4 249.5M118.5 216L181.5 216M124.4 182.5L175.6 182.5M130.2 149L169.8 149M136.1 115.5L163.9 115.5M95 350L199.1 316.5M205 350L100.9 316.5M100.9 316.5L193.2 283M199.1 316.5L106.8 283M106.8 283L187.4 249.5M193.2 283L112.6 249.5M112.6 249.5L181.5 216M187.4 249.5L118.5 216M118.5 216L175.6 182.5M181.5 216L124.4 182.5M124.4 182.5L169.8 149M175.6 182.5L130.2 149M130.2 149L163.9 115.5M169.8 149L136.1 115.5M136.1 115.5L158 82M163.9 115.5L142 82"></path>
+        </g>
+        <circle class="antbeacon" cx="150" cy="46" r="7"></circle>
+        <path class="antarc" d="M150 46Q250 -30 300 10" fill="none"></path>
+        <polyline class="antground" fill="none" points="0,350 300,350"></polyline>
+      </svg>
+      <p class="antfreq" id="afreq"></p>
+    </section>
+    <section class="antinfo">
+      <p class="antid" id="aid">ANTENNA</p>
+      <h1 class="antsym" id="asym">Tuning…</h1>
+      <p class="antname" id="aname"></p>
+      <div class="antcoin"><img id="aimg" alt="" hidden><p class="d" id="araised"></p></div>
+      <dl class="antstats" id="astats"></dl>
+      <div class="antca" id="aca" hidden><code id="amint"></code><button type="button" class="ghost sm" id="acopy">Copy CA</button></div>
+      <div class="antbtns" id="abtns"></div>
+      <p class="d antstory" id="astory"></p>
+    </section>
+  </main>
+  <section class="antpanel" id="creator">
+    <h2>Send a signal to the tower</h2>
+    <p class="d" id="cnote">If you launched this coin, connect the wallet you launched it with. Once it checks out, you can send short signals from this antenna: they relay to the founder tower and show up on every open receiver.</p>
+    <div class="row" id="crow"><button type="button" id="cconnect">Connect wallet</button><span class="msg" id="cmsg" role="status"></span></div>
+    <form class="row" id="cform" hidden>
+      <label class="inline" for="ctext">Signal</label>
+      <input id="ctext" maxlength="40" autocomplete="off" placeholder="HOLD THE FREQUENCY" aria-describedby="chelp">
+      <button type="submit" id="csend">Send to the tower</button>
+      <span class="msg" id="csent" role="status"></span>
+    </form>
+    <p class="d" id="chelp" hidden>Up to 40 characters: letters, numbers and . , ? ! ' - / only. No links, handles or addresses. One signal every 30 seconds.</p>
+  </section>
+  <section class="antpanel">
+    <h2>Relayed to the founder</h2>
+    <ul class="antlog" id="alog"><li class="d">Listening…</li></ul>
+  </section>
+</div>
+<script src="/antenna.js"></script>
+</body>
+</html>

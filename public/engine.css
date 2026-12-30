@@ -1,0 +1,45 @@
+/* Panels shared by every site on the story engine. Each site sets the colors with these variables. */
+:root { --bg: #020805; --fg: #c8ffd4; --dim: #6f9a7b; --accent: #3dff6e; --warn: #ffb547; --bad: #ff5a4c; --panel: rgba(0, 10, 4, 0.88); --line: rgba(61, 255, 110, 0.35);
+  --mono: 'VT323', ui-monospace, monospace; }
+@font-face { font-family: 'VT323'; src: url('/fonts/vt323.woff2') format('woff2'); font-display: swap; }
+.eng-bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.85)); z-index: 20; align-items: center; }
+.eng-bar button, .eng-bar a.btn { font: 22px var(--mono); color: var(--fg); background: var(--panel); border: 1px solid var(--line); padding: 6px 14px; cursor: pointer; text-decoration: none; min-height: 44px; }
+.eng-bar button:hover, .eng-bar a.btn:hover, .eng-bar button:focus-visible { border-color: var(--accent); outline: none; color: #fff; }
+.eng-bar .grow { flex: 1; }
+.eng-drawer { position: fixed; right: 14px; bottom: 76px; width: min(440px, calc(100vw - 28px)); max-height: calc(100vh - 110px); overflow: auto; background: var(--panel); border: 1px solid var(--line); padding: 14px 16px; z-index: 30; color: var(--fg); font: 20px/1.25 var(--mono); }
+.eng-drawer h2 { margin: 0 0 10px; font: 28px var(--mono); letter-spacing: 2px; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+.eng-drawer .x { background: none; border: 0; color: var(--fg); font: 28px var(--mono); cursor: pointer; min-width: 44px; min-height: 44px; }
+.eng-drawer p { margin: 6px 0; }
+.eng-list { list-style: none; margin: 0; padding: 0; }
+.eng-list li { padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.eng-list .dim, .dim { color: var(--dim); }
+.eng-list li b { display: block; color: #fff; font-weight: normal; letter-spacing: 1px; }
+.eng-list code.hash { display: block; font: 15px ui-monospace, monospace; color: var(--dim); word-break: break-all; margin-top: 4px; }
+.eng-list .row { display: flex; gap: 12px; align-items: center; margin-top: 6px; }
+.eng-list a, .eng-drawer a { color: var(--accent); }
+.eng-list button.sm { font: 18px var(--mono); background: none; color: var(--fg); border: 1px solid var(--line); padding: 4px 10px; cursor: pointer; min-height: 36px; }
+.eng-list button.ok { color: var(--accent); border-color: var(--accent); }
+.eng-list button.bad { color: var(--bad); border-color: var(--bad); }
+.eng-list li.sealed b { color: var(--warn); }
+.eng-list li.pending b { color: var(--warn); }
+.eng-list li.resolved b { color: var(--bad); }
+.eng-feed { list-style: none; margin: 0; padding: 0; font: 20px var(--mono); }
+.eng-feed li { display: flex; gap: 10px; padding: 2px 0; }
+.eng-feed li b { width: 44px; font-weight: normal; }
+.eng-feed li.buy b { color: var(--accent); }
+.eng-feed li.sell b { color: var(--bad); }
+.eng-feed li span { flex: 1; color: var(--fg); }
+.eng-feed li i { color: var(--dim); font-style: normal; }
+.eng-term .out { height: 220px; overflow: auto; background: rgba(0, 0, 0, 0.5); border: 1px solid var(--line); padding: 8px; margin: 8px 0; font: 19px/1.2 var(--mono); }
+.eng-term .out .cmd { color: #fff; }
+.eng-term .out .ok { color: var(--accent); }
+.eng-term .out .err { color: var(--bad); }
+.eng-term select, .eng-term input { font: 20px var(--mono); background: #000; color: var(--fg); border: 1px solid var(--line); padding: 6px 8px; min-height: 40px; }
+.eng-term form { display: flex; gap: 8px; }
+.eng-term input { flex: 1; }
+.eng-term button { font: 20px var(--mono); background: none; color: var(--accent); border: 1px solid var(--accent); padding: 6px 12px; cursor: pointer; min-height: 40px; }
+.eng-term label { display: block; margin-bottom: 4px; color: var(--dim); }
+.eng-term .row { display: flex; gap: 8px; }
+.eng-term .row select { flex: 1; }
+@media (max-width: 640px) { .eng-bar button, .eng-bar a.btn { font-size: 19px; padding: 6px 10px; } .eng-drawer { bottom: 120px; max-height: calc(100vh - 150px); } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }

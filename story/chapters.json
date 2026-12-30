@@ -1,0 +1,5 @@
+[
+  { "id": "ch1", "title": "Carrier", "text": "The carrier came back at 03:00 and nobody had switched it on.", "unlock": { "type": "always" } },
+  { "id": "ch2", "title": "Second voice", "text": "Under the numbers there was a second voice, reading a different list.", "unlock": { "type": "launches", "value": 3 } },
+  { "id": "ch3", "title": "Answer", "text": "We answered on 6.977. Something answered back.", "unlock": { "type": "holders", "value": 100 } }
+]
