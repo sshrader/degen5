@@ -1,4 +1,5 @@
 /* Panels shared by every site on the story engine. Each site sets the colors with these variables. */
+[hidden] { display: none !important; }
 :root { --bg: #020805; --fg: #c8ffd4; --dim: #6f9a7b; --accent: #3dff6e; --warn: #ffb547; --bad: #ff5a4c; --panel: rgba(0, 10, 4, 0.88); --line: rgba(61, 255, 110, 0.35);
   --mono: 'VT323', ui-monospace, monospace; }
 @font-face { font-family: 'VT323'; src: url('/fonts/vt323.woff2') format('woff2'); font-display: swap; }
