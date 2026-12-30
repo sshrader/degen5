@@ -4,154 +4,89 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>%TITLE%</title>
-<meta name="description" content="Every night at 03:00 UTC since 1977, a station called NIGHTJAR has read five numbers and gone silent. Last month it read a Solana address. Join the array and decode it.">
+<meta name="description" content="DEADHAND: a launchpad that has to be kept alive. Every coin arms a silo on a Cold War machine that is still listening for signs of life. Go quiet and the clock runs down.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="%TITLE%">
-<meta property="og:description" content="Every night at 03:00 UTC since 1977, a station called NIGHTJAR has read five numbers and gone silent. Last month it read a Solana address.">
+<meta property="og:description" content="A Cold War machine is still listening for signs of life. Every coin arms a silo. Trades are its heartbeat. Keep it alive.">
 <meta property="og:url" content="%ORIGIN%/">
-<meta property="og:site_name" content="NIGHTJAR">
+<meta property="og:site_name" content="DEADHAND">
 <meta property="og:image" content="%ORIGIN%/og.png?v=%OGV%">
 <meta property="og:image:secure_url" content="%ORIGIN%/og.png?v=%OGV%">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="NIGHTJAR receiver, 6.977 MHz">
+<meta property="og:image:alt" content="DEADHAND">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="%TITLE%">
-<meta name="twitter:description" content="Every night at 03:00 UTC since 1977, a station called NIGHTJAR has read five numbers and gone silent. Last month it read a Solana address.">
+<meta name="twitter:description" content="Every coin arms a silo. Trades are the heartbeat. Silence runs the clock down. Keep it alive.">
 <meta name="twitter:image" content="%ORIGIN%/og.png?v=%OGV%">
-<meta name="twitter:image:alt" content="NIGHTJAR receiver, 6.977 MHz">
-<meta name="theme-color" content="#05060c">
+<meta name="twitter:image:alt" content="DEADHAND">
+<meta name="theme-color" content="#010604">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/matrix.css">
+<link rel="stylesheet" href="/engine.css">
+<style>
+  :root { --bg: #010604; --fg: #d8ffe6; --accent: #39ff88; --line: rgba(57, 255, 136, 0.35); --bad: #ff3b30; }
+  html, body { margin: 0; height: 100%; background: radial-gradient(ellipse at 65% 45%, #0b3a1f, #010604 70%); overflow: hidden; color: var(--fg); font-family: 'VT323', monospace; }
+  canvas#scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  .hud { position: fixed; left: 26px; top: 20px; z-index: 10; pointer-events: none; text-shadow: 0 0 10px rgba(57, 255, 136, 0.55); color: #39ff88; max-width: 46vw; }
+  .hud .tag { font-size: 22px; letter-spacing: 3px; opacity: 0.85; }
+  .hud h1 { margin: 0; font: 400 clamp(52px, 8vw, 100px)/0.95 'VT323', monospace; letter-spacing: 6px; color: #d8ffe6; }
+  .hud .st { font-size: 28px; margin-top: 10px; }
+  .hud .sub { font-size: 22px; opacity: 0.85; }
+  .hud .lab { font-size: 22px; letter-spacing: 3px; margin-top: 14px; }
+  .hud .big { font-size: clamp(60px, 8vw, 104px); line-height: 0.9; }
+  .hud.red .lab, .hud.red .big, .hud.red .st { color: #ff3b30; text-shadow: 0 0 12px rgba(255, 59, 48, 0.7); }
+  .hud.warn .big, .hud.warn .lab { color: #ffb547; text-shadow: 0 0 12px rgba(255, 181, 71, 0.6); }
+  .alert { position: fixed; right: 22px; top: 22px; z-index: 10; text-align: right; font-size: 26px; letter-spacing: 2px; color: #ff3b30; text-shadow: 0 0 10px rgba(255, 59, 48, 0.6); pointer-events: none; max-width: 60vw; }
+  .alert.good { color: #9dffc4; text-shadow: 0 0 10px rgba(57, 255, 136, 0.6); }
+  .note { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 9; text-align: center; font-size: 28px; color: #d8ffe6; pointer-events: none; text-shadow: 0 0 12px #000; max-width: 80vw; }
+  .border { position: fixed; inset: 4px; border: 8px solid rgba(255, 59, 48, 0.55); z-index: 8; pointer-events: none; }
+  .fiction { position: fixed; right: 16px; bottom: 74px; font-size: 16px; color: #5f8f70; z-index: 5; }
+  @media (max-width: 760px) { .hud { max-width: 92vw; } }
+</style>
 </head>
 <body>
-<div class="crt" id="crt">
-  <header class="bar">
-    <span class="host">nightjar <span class="dim">6.977 MHz receiver</span></span>
-    <button type="button" class="tick" id="tick" hidden title="Open decode status"></button>
-    <span class="clock" id="clock">00:00:00</span>
-    <span class="bcast" id="bcast" title="NIGHTJAR reads every night at 03:00 UTC">next broadcast <b id="bcastin">–</b></span>
-    <button type="button" class="snd" id="snd" aria-pressed="false" title="Hear the station and every trade">sound off</button>
-    <span class="link" id="link"><i></i><span id="linktxt">no carrier</span></span>
-    <span class="tag">fiction</span>
-  </header>
-  <nav class="dock" aria-label="Programs">
-    <button type="button" data-app="live" id="livebtn" title="The decode, from the coin's real numbers">decode status</button>
-    <button type="button" data-app="logs" id="logsbtn" title="What the array has decoded so far">transmissions</button>
-    <button type="button" id="replay" title="Hear tonight's broadcast now">replay broadcast</button>
-    <button type="button" id="clipbtn" hidden title="Record ten seconds of the band to post">record a clip</button>
-    <button type="button" data-app="coins" title="Every coin on the array, each with its own page">coins</button>
-    <button type="button" data-app="antennas" id="antbtn" title="The founder coin and the antennas raised by every coin launched after it">antennas</button>
-    <button type="button" data-app="scores" title="Leaderboards and badges">receivers</button>
-    <a class="launchbtn" href="/launch" title="Launch your own coin on pump.fun or Raydium LaunchLab">launch a coin</a>
-    <button type="button" class="pay" id="payload" hidden>payload</button>
-  </nav>
-
-  <main class="deck">
-    <section class="term" aria-label="Terminal">
-      <div class="view" id="view">
-        <div class="viewgl" id="viewgl"></div>
-        <div class="vhud" aria-hidden="true">
-          <span class="vname">NIGHTJAR <span class="dim">6.977 MHz</span></span>
-          <span class="vwarn" id="vwarn" hidden></span>
-          <span class="vpct" id="vpct"></span>
-          <span class="vrate" id="vrate"></span>
-          <span class="vmeter"><span>signal</span><i id="vmeter"></i></span>
-          <span class="vlisten" id="vlisten" hidden></span>
-          <span class="vgain" id="vgain" hidden></span>
-        </div>
-        <canvas class="scope" id="scope" aria-hidden="true"></canvas>
-      </div>
-      <div class="log" id="log" role="log" aria-live="off"></div>
-      <form class="prompt" id="prompt" autocomplete="off">
-        <label for="cmd">r10@array:~$</label>
-        <input id="cmd" type="text" spellcheck="false" autocapitalize="off" aria-label="Type a command. Try help.">
-      </form>
-    </section>
-
-    <aside class="rack" aria-label="Instruments">
-      <section class="inst cipher">
-        <h2>One-time pad</h2>
-        <canvas id="cipher" width="420" height="210"></canvas>
-        <p class="read"><span id="ciphpct">0% decoded</span><span id="ciphnext">–</span></p>
-      </section>
-      <section class="inst walls">
-        <h2>Pages</h2>
-        <ol class="fw" id="fw"></ol>
-      </section>
-      <section class="inst botnet">
-        <h2>The array</h2>
-        <canvas id="botnet" width="420" height="200"></canvas>
-        <p class="read"><span id="nodes">– receivers</span><span id="pkts">0 signals / min</span></p>
-      </section>
-    </aside>
-
-    <section class="win" id="win" hidden role="dialog" aria-labelledby="wintitle">
-      <header class="winbar"><h2 id="wintitle"></h2><span class="winsub" id="winsub"></span><button type="button" class="ghost sm" id="winclose">close</button></header>
-      <div class="winbody" id="winbody"></div>
-    </section>
-  </main>
-
-  <div class="grant" id="grant" hidden>
-    <div class="grant-in">
-      <p class="big" id="grantbig">Tuned in</p>
-      <p class="sub" id="grantsub"></p>
-      <p class="op" id="grantop"></p>
-      <div class="ca" id="ca" hidden>
-        <span class="sym" id="sym"></span>
-        <code id="catext"></code>
-        <div class="acts"><button type="button" id="copy">Copy CA</button><a id="trade" target="_blank" rel="noopener" hidden>Add a page</a></div>
-      </div>
-      <div class="acts"><button type="button" id="readlogs" class="ghost">Read the transmissions</button><button type="button" id="close" class="ghost" hidden>Back to the receiver</button></div>
-      <p class="fic">NIGHTJAR is fiction. The coin is a meme with no utility.</p>
-    </div>
-  </div>
-
-  <div class="intro" id="intro" hidden>
-    <button type="button" class="skip" id="introskip">skip intro</button>
-    <canvas class="dial" id="dial" aria-hidden="true"></canvas>
-    <div class="intro-in">
-      <div class="intro-text" id="introtext" aria-live="polite"></div>
-      <p class="intro-stat" id="introstat"></p>
-      <div class="choice" id="choice" hidden>
-        <button type="button" id="join">TUNE IN</button>
-        <button type="button" class="sleepbtn" id="sleep">TURN IT OFF</button>
-      </div>
-    </div>
-  </div>
-  <canvas class="rain" id="rain" hidden aria-hidden="true"></canvas>
+<canvas id="scene" role="img" aria-label="A green wireframe globe. Each marked silo is a coin on the pad. Trades pulse its silo and the heartbeat line; a silo that goes quiet turns amber, then red."></canvas>
+<div class="hud" id="hud">
+  <div class="tag">PERIMETER // UNIT 15E601</div>
+  <h1>DEADHAND</h1>
+  <div class="st" id="status">LISTENING…</div>
+  <div class="sub" id="beat">last heartbeat: —</div>
+  <div class="lab" id="plab">SILENCE PROTOCOL</div>
+  <div class="big" id="clock">T-––:––</div>
+  <div class="sub" id="which">no silos armed yet</div>
+  <div class="sub" id="counts"></div>
 </div>
-<div class="asleep" id="asleep" hidden>
-  <div class="corp">
-    <h1>North Atlantic Weather Beacon WX-6977</h1>
-    <p class="tag">Automated maritime weather reports since 1977</p>
-    <div class="uc">This page is under construction</div>
-    <p>WX-6977 is an automated weather beacon. It transmits routine sea state and wind readings for shipping on 6.977 MHz.</p>
-    <p>The numbers are weather. There is nothing unusual about the numbers.</p>
-    <p class="nav"><span>Home</span> | <span>Frequencies</span> | <span>Sea State</span> | <span>Contact</span></p>
-    <hr>
-    <p class="small">You are listener number <span class="counter" id="counter">000000</span></p>
-    <p class="small">Best viewed in 800 x 600. Last updated 09/02/1999.</p>
-  </div>
-  <button type="button" class="wake" id="wake" aria-label="Turn the receiver back on"><i></i><span id="wakemsg"></span></button>
-</div>
-<div class="intr" id="intr" hidden role="alertdialog" aria-labelledby="intrhead" aria-describedby="intrtext">
-  <canvas id="intrcv" aria-hidden="true"></canvas>
-  <div class="intr-top"><p class="intr-head" id="intrhead">STATION INTERRUPTION</p><p class="intr-sub" id="intrsub">6.977 MHz</p></div>
-  <div class="intr-crawl"><span id="intrtext"></span></div>
-  <div class="intr-acts"><button type="button" class="ghost" id="intrsnd" hidden>Turn sound on</button><button type="button" id="intrclose">Back to the band</button></div>
-</div>
-<div class="toasts" id="toasts" aria-live="polite"></div>
-<script src="/matrix.js"></script>
-<script src="/programs.js"></script>
-<script src="/degen.js"></script>
-<script src="/radio.js"></script>
-<script src="/interrupt.js"></script>
-<script src="/clip.js"></script>
+<div class="border" id="border" hidden></div>
+<div class="alert" id="alert" role="status" aria-live="polite"></div>
+<div class="note" id="note" hidden></div>
+<div class="fiction">Fiction. Coins launched here are memes with no utility.</div>
+
+<nav class="eng-bar" aria-label="Panels">
+  <button type="button" data-panel="p-feed">Feed</button>
+  <button type="button" data-panel="p-chapters">Chapters</button>
+  <button type="button" data-panel="p-events">Events</button>
+  <button type="button" data-panel="p-console">Silo console</button>
+  <span class="grow"></span>
+  <button type="button" id="sound" aria-pressed="false">Sound off</button>
+  <a class="btn" href="/launch">Arm a silo</a>
+</nav>
+
+<section class="eng-drawer" id="p-feed" hidden><h2>Live from Solana <button type="button" class="x" aria-label="Close">×</button></h2><ul class="eng-feed" id="eng-feed"></ul></section>
+<section class="eng-drawer" id="p-chapters" hidden><h2>Sealed codes <button type="button" class="x" aria-label="Close">×</button></h2>
+  <p class="dim">Every envelope was sealed before launch: its hash was public, and posted on-chain, before it opened. Check any open one yourself.</p><ul class="eng-list" id="eng-chapters"></ul></section>
+<section class="eng-drawer" id="p-events" hidden><h2>Events <button type="button" class="x" aria-label="Close">×</button></h2>
+  <p class="dim">Drills are announced before their seed exists: the hash of a future Solana block picks the silo. Nobody can rig it, not even us.</p><ul class="eng-list" id="eng-events"></ul></section>
+<section class="eng-drawer eng-term" id="p-console" hidden><h2>Silo console <button type="button" class="x" aria-label="Close">×</button></h2>
+  <p class="dim">Hold a silo's coin? Sign a free message with your wallet to open its console. No transaction, no fee.</p>
+  <label for="eng-node">Silo</label>
+  <div class="row"><select id="eng-node"></select><button type="button" id="eng-jack">Connect</button></div>
+  <div class="out" id="eng-out" aria-live="polite"></div>
+  <form id="eng-form"><input id="eng-cmd" autocomplete="off" placeholder="scan, watch, signal …" disabled aria-label="Command"><button type="submit">Run</button></form>
+</section>
 <script>window.MF_THREE = '%THREE%';</script>
-<script src="/receiver.js" defer></script>
+<script src="/engine.js"></script>
+<script src="/scene.js"></script>
 </body>
 </html>

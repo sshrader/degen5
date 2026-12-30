@@ -19,6 +19,20 @@ Three launchpad sites built on one engine, each on its own branch:
 
 Settings added: `EVENTS=off` stops events. `EVENT_MINUTES` (default 15) is the gap between events, `EVENT_LEAD_SLOTS` (default 300, about 2 minutes) how far ahead the seed block is. `SILENCE_MINUTES` (default 30) is DEADHAND's silence window. `CHAPTERS_OPEN=n` opens the first n chapters by hand for previews.
 
+## This branch: DEADHAND
+
+A Cold War machine (based on the real Soviet "Dead Hand" system) is still listening for signs of life. The site is its globe.
+
+| On-chain (real) | In the story |
+|---|---|
+| A coin launched on the pad | A silo armed on the globe, labelled with its ticker. The founder is marked ★ |
+| A trade | A heartbeat: a spike on the trace and a pulse on that coin's silo |
+| Time since a coin's last trade (from its on-chain block time) | Its silence clock: `SILENCE_MINUTES` (default 30) minus the time since the last trade. Amber under 30%, red under 10% (red border and alarm arc), dark ("LOST") at zero. One trade resets it |
+| The quietest silo | The big T-minus clock in the corner |
+| Fair events (drill, ping, blackout) | A drill alarm on the silo the block hash picks, a network ping, or a blackout flicker |
+
+Ten "sealed codes" (chapters) open at launch, holder, curve and event milestones. Silence only turns a silo dark in the story; nothing happens to the coin.
+
 ---
 
 # NIGHTJAR
