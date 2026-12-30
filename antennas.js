@@ -23,6 +23,7 @@ function summarize(s) {
     progress: s.curve ? s.curve.progress : null, complete: s.curve ? !!s.curve.complete : null,
     venue: s.venue || null, links: s.links || null,
     trades: (s.trades || []).slice(0, 6).map((t) => ({ sig: String(t.sig || '').slice(0, 20), side: t.side, sol: t.sol, at: t.at })),
+    safety: s.safety || null,
     at: Date.now(),
   };
 }
@@ -58,7 +59,7 @@ function makeArray({ newFeed, roster, quiet }) {
       return {
         n: i + 1, id: 'A-' + String(i + 1).padStart(2, '0'), mint: a.mint, symbol: a.symbol || '', name: a.name || '', at: a.at || null, from: a.from,
         holders: s ? s.holders : null, mcapSol: s ? s.mcapSol : null, mcapUsd: s ? s.mcapUsd : null, progress: s ? s.progress : null, complete: s ? s.complete : null,
-        venue: s ? s.venue : null, links: s ? s.links : null, trades: s ? s.trades : [], gain: Math.round(w * 10) / 10, live: !!s,
+        venue: s ? s.venue : null, links: s ? s.links : null, trades: s ? s.trades : [], safety: s ? s.safety : null, gain: Math.round(w * 10) / 10, live: !!s,
       };
     });
     const f = r.founder, fs = founderSnap && founderSnap.coin && f && founderSnap.coin.mint === f.mint ? founderSnap : null;

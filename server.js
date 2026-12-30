@@ -16,6 +16,7 @@ const card = require('./card');
 const lore = require('./lore');
 const storyLib = require('./story');
 const fairness = require('./fairness');
+const conductLib = require('./conduct');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DATA_DIR = process.env.DATA_DIR || (fs.existsSync('/data') ? '/data' : path.join(__dirname, 'data'));
@@ -687,7 +688,7 @@ const events = fairness.makeEvents({
   everyMs: (Number(env('EVENT_MINUTES')) || 15) * 60000, leadSlots: Number(env('EVENT_LEAD_SLOTS')) || 300, nodes: nodesNow, quiet: process.env.NODE_ENV === 'test',
 });
 let eventsAt = 0;
-function eventsKick() { if (featureOn('EVENTS') && Date.now() - eventsAt > 15000) { eventsAt = Date.now(); events.tick(); } }
+function eventsKick() { if (featureOn('EVENTS') && (BRAND.events || []).length && Date.now() - eventsAt > 15000) { eventsAt = Date.now(); events.tick(); } }
 // How long a coin may go without a trade before its silence alarm runs out (DEADHAND), in minutes.
 const silenceMs = () => (Number(env('SILENCE_MINUTES')) || 30) * 60000;
 const watchFile = (c) => path.join(DATA_DIR, 'watch-' + c.cluster + '.json');
@@ -707,7 +708,7 @@ function world(snap, st) {
   (st ? st.antennas : []).forEach((a) => { if (a.trades && a.trades[0]) lastTrade[a.mint] = a.trades[0].at; });
   return {
     brand: BRAND.name, chapters: story.list(metrics(snap, st)).map((ch) => Object.assign({}, ch, { text: ch.text ? ch.text.slice(0, 2000) : null })),
-    events: featureOn('EVENTS') ? events.list().slice(0, 12).map((e) => Object.assign({}, e, { nodes: e.nodes.length })) : [],
+    events: featureOn('EVENTS') && (BRAND.events || []).length ? events.list().slice(0, 12).map((e) => Object.assign({}, e, { nodes: e.nodes.length })) : [],
     silenceMs: silenceMs(), lastTrade, watches: w.list.slice(0, 12), watchCount: Object.keys(w.by).length,
   };
 }
@@ -793,6 +794,94 @@ async function nodeCmd(req, res, mint) {
     return send(res, 200, { ok: true, lines: ['signal sent: ' + r.text] });
   }
   send(res, 400, { error: 'Unknown command. Try scan, watch or signal <text>.' });
+}
+
+// ---- WITNESS: the public conduct record for every coin on the pad (see conduct.js) ----
+const conduct = conductLib.makeConduct({ file: () => path.join(DATA_DIR, 'conduct-' + cfg().cluster + '.json') });
+function watchList(snap, st) {
+  const r = roster(); if (!r.founder) return [];
+  const all = [r.founder].concat(r.antennas), live = {};
+  if (st) st.antennas.forEach((a) => { live[a.mint] = a; });
+  return all.map((rec, i) => {
+    const a = live[rec.mint], founder = i === 0;
+    const safety = founder ? (snap && snap.coin && snap.coin.mint === rec.mint ? snap.safety : null) : a ? a.safety : null;
+    return { n: i, founder, mint: rec.mint, symbol: rec.symbol || '', name: rec.name || '', img: rec.img || '', at: rec.at || null, creator: rec.wallet || null, venue: rec.venue || null,
+      safety: safety || null, holders: founder ? (snap && snap.holders ? snap.holders.count : null) : a ? a.holders : null, progress: founder ? (snap && snap.curve ? snap.curve.progress : null) : a ? a.progress : null,
+      complete: founder ? !!(snap && snap.curve && snap.curve.complete) : a ? !!a.complete : false, lastTrade: founder ? (snap && snap.trades && snap.trades[0] ? snap.trades[0].at : null) : a && a.trades && a.trades[0] ? a.trades[0].at : null };
+  });
+}
+function watchState(snap, st) {
+  const list = watchList(snap, st), d = conduct.update(list);
+  const byCreator = {};
+  list.forEach((c) => { if (c.creator) (byCreator[c.creator] = byCreator[c.creator] || []).push(c.mint); });
+  const coins = list.map((c) => {
+    const rec = d.coins[c.mint] || null, pledge = d.pledges[c.mint] || null, flags = conductLib.flagsOf(c.safety, rec);
+    return Object.assign({}, c, { flags, grade: c.safety ? conductLib.gradeOf(flags, pledge) : (pledge && pledge.state === 'broken' ? 'broken' : 'pending'), peakDev: rec ? rec.peakDev : null,
+      pledge: pledge ? { state: pledge.state, maxSellPct: pledge.maxSellPct, days: pledge.days, until: pledge.until, at: pledge.at, startDev: pledge.startDev != null ? pledge.startDev : null, brokenAt: pledge.brokenAt || null } : null,
+      padCoins: c.creator ? byCreator[c.creator].length : 0, creator: c.creator ? c.creator.slice(0, 4) + '\u2026' + c.creator.slice(-4) : null });
+  });
+  const pl = Object.values(d.pledges);
+  return { coins, alerts: d.alerts.slice(0, 40), totals: { coins: coins.length, pledges: pl.length, kept: pl.filter((p) => p.state === 'kept').length, broken: pl.filter((p) => p.state === 'broken').length, active: pl.filter((p) => p.state === 'active').length, alerts24: d.alerts.filter((a) => Date.now() - a.at < 86400000).length } };
+}
+// A creator's history on-chain: the pump.fun coins their wallet created, from its most recent transactions. Cached for 6 hours.
+const creatorCache = new Map();
+async function creatorHistory(wallet) {
+  const hit = creatorCache.get(wallet); if (hit && Date.now() - hit.at < 6 * 3600000) return hit.v;
+  const sigs = await rpc('getSignaturesForAddress', [wallet, { limit: Number(env('CREATOR_SCAN')) || 60 }]).catch(() => null);
+  const out = { scanned: 0, created: [], oldest: null };
+  if (Array.isArray(sigs)) {
+    for (const s of sigs) {
+      if (s.err) continue;
+      out.scanned++; out.oldest = s.blockTime ? s.blockTime * 1000 : out.oldest;
+      const tx = await rpc('getTransaction', [s.signature, { encoding: 'json', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]).catch(() => null);
+      const msg = tx && tx.transaction && tx.transaction.message; if (!msg) continue;
+      const keys = msg.accountKeys || [];
+      for (const ix of msg.instructions || []) {
+        if (keys[ix.programIdIndex] !== chain.PUMP) continue;
+        let data; try { data = Buffer.from(b58decode(ix.data)); } catch (e) { continue; }
+        if (data.length >= 8 && data.subarray(0, 8).equals(PUMP_CREATE) && ix.accounts && keys[ix.accounts[0]]) out.created.push({ mint: keys[ix.accounts[0]], at: s.blockTime ? s.blockTime * 1000 : null });
+      }
+    }
+  }
+  creatorCache.set(wallet, { at: Date.now(), v: out });
+  return out;
+}
+async function watchApi(req, res) {
+  if (limited('live:' + clientIp(req), 1500)) return send(res, 429, { error: 'Too many requests.' });
+  try { const snap = (await liveSnap()).snap, f = features(); if (f.antennas) array.view(); send(res, 200, Object.assign({ ok: true, cluster: cfg().cluster }, watchState(snap, f.antennas ? array.state(snap) : null))); } catch (e) { console.error(e); send(res, 200, { ok: false, coins: [], alerts: [], totals: {} }); }
+}
+async function watchCoinApi(req, res, mint) {
+  const a = findAntenna(mint); if (!a || a.rec.mint !== mint) return send(res, 404, { error: 'That coin is not on this pad.' });
+  if (limited('wcoin:' + clientIp(req), 30)) return send(res, 429, { error: 'Too many requests. Wait a minute.' });
+  const st = features().antennas ? array.state(LAST_SNAP) : null, w = watchState(LAST_SNAP, st), coin = w.coins.find((c) => c.mint === mint);
+  const d = conduct.read(), pledge = d.pledges[mint] || null, wallet = a.rec.wallet || (a.founder ? cfg().founderWallet : '');
+  const pad = wallet ? w.coins.filter((c) => c.mint !== mint && roster().antennas.concat([roster().founder]).some((r) => r && r.mint === c.mint && r.wallet === wallet)).map((c) => ({ mint: c.mint, symbol: c.symbol, grade: c.grade, at: c.at })) : [];
+  const hist = wallet ? await Promise.race([creatorHistory(wallet), new Promise((ok) => setTimeout(() => ok(null), 25000))]) : null;
+  send(res, 200, { ok: true, cluster: cfg().cluster, coin, creatorWallet: wallet || null, pad, history: hist, alerts: d.alerts.filter((x) => x.mint === mint).slice(0, 30),
+    pledge: pledge ? Object.assign({}, pledge) : null });
+}
+async function pledgeNonce(req, res, mint) {
+  const body = await jsonBody(req, res, 1024); if (!body) return;
+  const a = findAntenna(mint); if (!a || a.rec.mint !== mint) return send(res, 404, { error: 'That coin is not on this pad.' });
+  if (limited('nonce:' + clientIp(req), 60)) return send(res, 429, { error: 'Too many tries. Wait a while.' });
+  const max = Math.round(Number(body.maxSellPct)), days = Math.round(Number(body.days));
+  if (!(max >= 0 && max <= 100) || !(days >= 1 && days <= 90)) return send(res, 400, { error: 'Pick 0 to 100% and 1 to 90 days.' });
+  if (conduct.read().pledges[mint]) return send(res, 409, { error: 'This coin already has a pledge. Pledges can\u2019t be changed.' });
+  const n = sig.nonce('p:' + mint + ':' + max + ':' + days);
+  send(res, 200, { nonce: n, message: conduct.pledgeText(hostOf(req), mint, a.rec.symbol || '', max, days, n) });
+}
+async function pledgeMake(req, res, mint) {
+  const body = await jsonBody(req, res, 4096); if (!body) return;
+  const a = findAntenna(mint); if (!a || a.rec.mint !== mint) return send(res, 404, { error: 'That coin is not on this pad.' });
+  const max = Math.round(Number(body.maxSellPct)), days = Math.round(Number(body.days)), wallet = String(body.wallet || ''), n = String(body.nonce || '');
+  if (!sig.takeNonce(n, 'p:' + mint + ':' + max + ':' + days)) return send(res, 400, { error: 'That sign-in expired. Try again.' });
+  const text = conduct.pledgeText(hostOf(req), mint, a.rec.symbol || '', max, days, n);
+  if (!sigLib.verifySig(wallet, text, String(body.signature || ''))) return send(res, 400, { error: 'The signature didn\u2019t check out.' });
+  if (!creatorOf(a).includes(wallet)) return send(res, 403, { error: 'Only the wallet that launched ' + (a.rec.symbol ? '$' + a.rec.symbol : 'this coin') + ' can pledge for it.' });
+  const ok = conduct.addPledge(mint, { symbol: a.rec.symbol || '', wallet, maxSellPct: max, days, until: Date.now() + days * 86400000, message: text, signature: String(body.signature) });
+  if (!ok) return send(res, 409, { error: 'This coin already has a pledge.' });
+  signal('relay');
+  send(res, 200, { ok: true });
 }
 
 // Public: what the front end needs. The coin it shows is the founder.
@@ -1150,6 +1239,7 @@ const STATIC = {
   '/engine.js': ['engine.js', 'application/javascript; charset=utf-8'],
   '/engine.css': ['engine.css', 'text/css; charset=utf-8'],
   '/scene.js': ['scene.js', 'application/javascript; charset=utf-8'],
+  '/fonts/plex-sans.woff2': ['fonts/plex-mono-500.woff2', 'font/woff2'],
   '/fonts/vt323.woff2': ['fonts/vt323.woff2', 'font/woff2'],
   '/fonts/plex-mono-400.woff2': ['fonts/plex-mono-400.woff2', 'font/woff2'],
   '/fonts/plex-mono-500.woff2': ['fonts/plex-mono-500.woff2', 'font/woff2'],
@@ -1211,6 +1301,7 @@ const server = http.createServer(async (req, res) => {
     if ((p === '/launch' || p === '/launch/') && teaserOn()) { res.writeHead(302, { Location: '/', 'Cache-Control': 'no-store' }); return res.end(); } // the pad opens at go-live
     if (route) return await route(req, res);
     { const m = /^\/api\/rpc\/(mainnet|devnet)$/.exec(p); if (m && req.method === 'POST') return await rpcProxy(req, res, m[1]); }
+    { const m = /^\/api\/pledge\/([1-9A-HJ-NP-Za-km-z]{32,44})(\/nonce)?$/.exec(p); if (m && req.method === 'POST') return await (m[2] ? pledgeNonce : pledgeMake)(req, res, m[1]); }
     { const m = /^\/api\/node\/([1-9A-HJ-NP-Za-km-z]{32,44})\/(nonce|jack|cmd)$/.exec(p); if (m && req.method === 'POST') return await (m[2] === 'nonce' ? nodeNonce : m[2] === 'jack' ? nodeJack : nodeCmd)(req, res, m[1]); }
     { const m = /^\/api\/antenna\/([1-9A-HJ-NP-Za-km-z]{32,44})\/(nonce|verify|signal)$/.exec(p); if (m && req.method === 'POST') return await (m[2] === 'nonce' ? antennaNonce : m[2] === 'verify' ? antennaVerify : antennaSignal)(req, res, m[1]); }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
@@ -1220,6 +1311,8 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/live') return await liveApi(req, res);
     if (p === '/api/logs') return await logsApi(req, res);
     if (p === '/api/chapters') return chaptersApi(req, res);
+    if (p === '/api/watch') return await watchApi(req, res);
+    { const wm = /^\/api\/watch\/([1-9A-HJ-NP-Za-km-z]{32,44})$/.exec(p); if (wm) return await watchCoinApi(req, res, wm[1]); }
     if (p === '/api/events') return eventsApi(req, res);
     if (p === '/og.png') return siteImage(req, res);
     { const sm = /^\/og\/([a-z]+)\/(\d{1,7})\/([A-Za-z0-9_-]{1,12})\.png$/.exec(p); if (sm) return shareImage(req, res, sm); }

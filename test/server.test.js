@@ -510,6 +510,12 @@ function check(label, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + label 
   check('admin sees a memo line per chapter', memo.status === 200 && memo.json.chapters.every((c) => c.line.includes('sha256:' + c.hash)));
   check('a memo that is not on-chain is refused', (await post('/api/admin/memo', { id: c0.id, sig: '5'.repeat(88) })).status === 400);
 
+  if (fs.existsSync(path.join(__dirname, '..', 'conduct.js'))) {
+    const wl = await (await fetch(base + '/api/watch')).json();
+    check('the watch list answers with totals', wl.ok === true && Array.isArray(wl.coins) && typeof wl.totals === 'object');
+    check('a case file for a coin not on the pad is 404', (await fetch(base + '/api/watch/' + 'D'.repeat(32))).status === 404);
+    check('a pledge for a coin not on the pad is 404', (await post('/api/pledge/' + 'D'.repeat(32) + '/nonce', { maxSellPct: 10, days: 7 }, { admin: false })).status === 404);
+  }
   server.close(); rpc.close();
   console.log(failed ? failed + ' FAILED' : 'All tests passed');
   process.exit(failed ? 1 : 0);

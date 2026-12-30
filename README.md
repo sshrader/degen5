@@ -19,6 +19,22 @@ Three launchpad sites built on one engine, each on its own branch:
 
 Settings added: `EVENTS=off` stops events. `EVENT_MINUTES` (default 15) is the gap between events, `EVENT_LEAD_SLOTS` (default 300, about 2 minutes) how far ahead the seed block is. `SILENCE_MINUTES` (default 30) is DEADHAND's silence window. `CHAPTERS_OPEN=n` opens the first n chapters by hand for previews.
 
+## This branch: WITNESS
+
+**The problem.** Most meme coins die within a day, a large share of rugs come from creators who have rugged before, and bundled launch-block wallets often hold a big part of supply without buyers knowing. Buyers can check all of this, but only by digging through explorers coin by coin, and a launchpad's own "safe" label means nothing without data behind it.
+
+**What WITNESS does.** It launches coins like any pad (pump.fun or Raydium LaunchLab, from `/launch` or `/admin`), then keeps a permanent, public conduct record for every coin it launched:
+
+- **Case files** for every coin, graded Clean, Watch, Warning or Broken from what the chain shows: creator holding (and its peak), launch-block wallets still holding, top 10, mint and freeze authority.
+- **The record**: an alert each time the creator's holding falls another 25% below its peak, or the launch-block wallets sell another 25%. Alerts are never deleted.
+- **Signed pledges**: the creator signs (free, no transaction) "I will sell at most X% in the next N days" with the launching wallet. The signed message and signature are published and checkable in the browser. If their holding drops below the floor before the end date, the pledge is recorded as broken, with the numbers, forever. Hold to the end and it is recorded as kept.
+- **Creator history**: the other coins the creator launched on this pad, plus the pump.fun coins the creator's wallet created in its recent transactions (`CREATOR_SCAN`, default 60 transactions, cached 6 hours).
+- **The rules are hash-committed** (the story engine's chapters, here "the rules"), so a change to the grading rules is visible to anyone. Post them on-chain from `/admin` (Story commitments).
+
+API: `/api/watch` (every coin, grade, flags, pledge, the record), `/api/watch/<mint>` (case file with creator history), `POST /api/pledge/<mint>/nonce` then `POST /api/pledge/<mint>`. Fair events are off on this branch (`events: []` in `story/brand.json`).
+
+What it can't do: a pledge can't stop a creator from selling. It makes breaking it public and permanent. Grades describe the chain right now; they are not advice.
+
 ---
 
 # NIGHTJAR

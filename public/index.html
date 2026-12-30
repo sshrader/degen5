@@ -4,154 +4,128 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>%TITLE%</title>
-<meta name="description" content="Every night at 03:00 UTC since 1977, a station called NIGHTJAR has read five numbers and gone silent. Last month it read a Solana address. Join the array and decode it.">
+<meta name="description" content="WITNESS: a meme coin launchpad that watches every coin it launches, in public. Creator history, launch-block wallets, signed creator pledges, and a permanent record when one is broken.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="%TITLE%">
-<meta property="og:description" content="Every night at 03:00 UTC since 1977, a station called NIGHTJAR has read five numbers and gone silent. Last month it read a Solana address.">
+<meta property="og:description" content="Every launch, watched in public: creator history, launch-block wallets, signed pledges and a permanent record when one is broken.">
 <meta property="og:url" content="%ORIGIN%/">
-<meta property="og:site_name" content="NIGHTJAR">
+<meta property="og:site_name" content="WITNESS">
 <meta property="og:image" content="%ORIGIN%/og.png?v=%OGV%">
 <meta property="og:image:secure_url" content="%ORIGIN%/og.png?v=%OGV%">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="NIGHTJAR receiver, 6.977 MHz">
+<meta property="og:image:alt" content="WITNESS">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="%TITLE%">
-<meta name="twitter:description" content="Every night at 03:00 UTC since 1977, a station called NIGHTJAR has read five numbers and gone silent. Last month it read a Solana address.">
+<meta name="twitter:description" content="Every launch, watched in public: creator history, launch-block wallets, signed pledges and a permanent record when one is broken.">
 <meta name="twitter:image" content="%ORIGIN%/og.png?v=%OGV%">
-<meta name="twitter:image:alt" content="NIGHTJAR receiver, 6.977 MHz">
-<meta name="theme-color" content="#05060c">
+<meta name="twitter:image:alt" content="WITNESS">
+<meta name="theme-color" content="#0f1113">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/vt323.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/matrix.css">
+<style>
+  @font-face { font-family: 'Plex Mono'; src: url('/fonts/plex-mono-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Plex Mono'; src: url('/fonts/plex-mono-500.woff2') format('woff2'); font-weight: 500 700; font-display: swap; }
+  :root { --ink: #0f1113; --card: #16191c; --rule: #2a2e33; --paper: #ece6d6; --dim: #9a968b; --amber: #e8a33a; --clean: #5bc98a; --warn: #ff7a52; --broken: #e2453b; --watch: #e8c23a; }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--ink); color: var(--paper); font: 15px/1.5 'Plex Mono', ui-monospace, monospace; }
+  a { color: var(--amber); }
+  button { font: inherit; }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  header { max-width: 1240px; margin: 0 auto; padding: 36px 24px 8px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; justify-content: space-between; }
+  .mark { font-weight: 500; letter-spacing: 0.32em; font-size: 15px; color: var(--amber); }
+  h1 { font-weight: 500; font-size: clamp(30px, 4.4vw, 52px); line-height: 1.08; margin: 10px 0 6px; max-width: 20ch; }
+  .lede { color: var(--dim); max-width: 64ch; margin: 0; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--paper); color: var(--paper); background: none; text-decoration: none; cursor: pointer; }
+  .btn.solid { background: var(--amber); border-color: var(--amber); color: #15110a; font-weight: 500; }
+  .stats { max-width: 1240px; margin: 18px auto 0; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 8px 36px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .stats div { color: var(--dim); }
+  .stats b { color: var(--paper); font-weight: 500; font-size: 22px; margin-right: 8px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 22px 24px 80px; display: flex; flex-wrap: wrap; gap: 28px; }
+  .files { flex: 999 1 640px; min-width: 0; }
+  .log { flex: 1 1 320px; min-width: 0; }
+  h2 { font-weight: 500; font-size: 18px; margin: 0 0 12px; }
+  .case { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 18px; padding: 16px 18px; background: var(--card); border: 1px solid var(--rule); margin-bottom: 10px; cursor: pointer; width: 100%; text-align: left; color: inherit; }
+  .case:hover { border-color: #444a52; }
+  .case .who { font-size: 20px; font-weight: 500; }
+  .case .who small { font-size: 14px; color: var(--dim); font-weight: 400; margin-left: 8px; }
+  .case .meta { color: var(--dim); font-size: 13.5px; }
+  .case .flags { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+  .flag { font-size: 13px; padding: 2px 8px; border: 1px solid #5a3a30; color: #ffb59c; }
+  .flag.ok { border-color: #2f5a42; color: #9fe2bb; }
+  /* The one loud thing: grade stamps */
+  .stamp { align-self: start; justify-self: end; font-weight: 700; letter-spacing: 0.18em; font-size: 15px; padding: 6px 12px; border: 3px double currentColor; transform: rotate(-4deg); white-space: nowrap; }
+  .stamp.clean { color: var(--clean); } .stamp.watch { color: var(--watch); } .stamp.warning { color: var(--warn); } .stamp.broken { color: var(--broken); transform: rotate(-7deg); font-size: 17px; } .stamp.pending { color: var(--dim); border-style: dashed; }
+  .alerts { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--rule); }
+  .alerts li { padding: 10px 0 12px 16px; position: relative; }
+  .alerts li::before { content: ''; position: absolute; left: -5px; top: 17px; width: 9px; height: 9px; background: var(--dim); }
+  .alerts li.devsell::before, .alerts li.bundlesell::before { background: var(--warn); }
+  .alerts li.broken::before { background: var(--broken); }
+  .alerts li.kept::before, .alerts li.pledge::before { background: var(--clean); }
+  .alerts time { display: block; color: var(--dim); font-size: 13px; }
+  .alerts b { font-weight: 500; }
+  .empty { color: var(--dim); padding: 20px 0; }
+  .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(620px, 100vw); background: #121417; border-left: 1px solid var(--rule); overflow: auto; z-index: 30; padding: 26px 26px 60px; box-shadow: -20px 0 60px rgba(0, 0, 0, 0.5); }
+  .drawer .x { position: absolute; z-index: 2; right: 14px; top: 14px; background: none; border: 0; color: var(--paper); font-size: 26px; min-width: 44px; min-height: 44px; cursor: pointer; }
+  .drawer h3 { font-weight: 500; font-size: 28px; margin: 0 0 4px; }
+  .drawer h4 { font-weight: 500; font-size: 16px; margin: 26px 0 8px; color: var(--amber); }
+  .drawer table { border-collapse: collapse; width: 100%; }
+  .drawer td { padding: 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .drawer td:last-child { text-align: right; }
+  .drawer pre { white-space: pre-wrap; background: #0b0c0e; padding: 12px; font: 13px/1.45 'Plex Mono', monospace; color: var(--paper); border: 1px solid var(--rule); }
+  .drawer .sig { word-break: break-all; color: var(--dim); font-size: 12.5px; margin-bottom: 10px; }
+  .drawer label { display: block; color: var(--dim); margin: 10px 0 4px; }
+  .drawer input { font: inherit; background: #0b0c0e; color: var(--paper); border: 1px solid var(--rule); padding: 8px 10px; min-height: 44px; width: 120px; }
+  .drawer .row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+  .msg { margin-top: 10px; min-height: 1.5em; }
+  .msg.err { color: var(--warn); } .msg.ok { color: var(--clean); }
+  .charter { list-style: none; padding: 0; margin: 0; }
+  .charter li { padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .charter code { display: block; color: var(--dim); font-size: 12px; word-break: break-all; margin-top: 6px; }
+  .note { color: var(--dim); font-size: 13.5px; max-width: 70ch; }
+  footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 40px; color: var(--dim); font-size: 13px; }
+</style>
 </head>
 <body>
-<div class="crt" id="crt">
-  <header class="bar">
-    <span class="host">nightjar <span class="dim">6.977 MHz receiver</span></span>
-    <button type="button" class="tick" id="tick" hidden title="Open decode status"></button>
-    <span class="clock" id="clock">00:00:00</span>
-    <span class="bcast" id="bcast" title="NIGHTJAR reads every night at 03:00 UTC">next broadcast <b id="bcastin">–</b></span>
-    <button type="button" class="snd" id="snd" aria-pressed="false" title="Hear the station and every trade">sound off</button>
-    <span class="link" id="link"><i></i><span id="linktxt">no carrier</span></span>
-    <span class="tag">fiction</span>
-  </header>
-  <nav class="dock" aria-label="Programs">
-    <button type="button" data-app="live" id="livebtn" title="The decode, from the coin's real numbers">decode status</button>
-    <button type="button" data-app="logs" id="logsbtn" title="What the array has decoded so far">transmissions</button>
-    <button type="button" id="replay" title="Hear tonight's broadcast now">replay broadcast</button>
-    <button type="button" id="clipbtn" hidden title="Record ten seconds of the band to post">record a clip</button>
-    <button type="button" data-app="coins" title="Every coin on the array, each with its own page">coins</button>
-    <button type="button" data-app="antennas" id="antbtn" title="The founder coin and the antennas raised by every coin launched after it">antennas</button>
-    <button type="button" data-app="scores" title="Leaderboards and badges">receivers</button>
-    <a class="launchbtn" href="/launch" title="Launch your own coin on pump.fun or Raydium LaunchLab">launch a coin</a>
-    <button type="button" class="pay" id="payload" hidden>payload</button>
-  </nav>
-
-  <main class="deck">
-    <section class="term" aria-label="Terminal">
-      <div class="view" id="view">
-        <div class="viewgl" id="viewgl"></div>
-        <div class="vhud" aria-hidden="true">
-          <span class="vname">NIGHTJAR <span class="dim">6.977 MHz</span></span>
-          <span class="vwarn" id="vwarn" hidden></span>
-          <span class="vpct" id="vpct"></span>
-          <span class="vrate" id="vrate"></span>
-          <span class="vmeter"><span>signal</span><i id="vmeter"></i></span>
-          <span class="vlisten" id="vlisten" hidden></span>
-          <span class="vgain" id="vgain" hidden></span>
-        </div>
-        <canvas class="scope" id="scope" aria-hidden="true"></canvas>
-      </div>
-      <div class="log" id="log" role="log" aria-live="off"></div>
-      <form class="prompt" id="prompt" autocomplete="off">
-        <label for="cmd">r10@array:~$</label>
-        <input id="cmd" type="text" spellcheck="false" autocapitalize="off" aria-label="Type a command. Try help.">
-      </form>
-    </section>
-
-    <aside class="rack" aria-label="Instruments">
-      <section class="inst cipher">
-        <h2>One-time pad</h2>
-        <canvas id="cipher" width="420" height="210"></canvas>
-        <p class="read"><span id="ciphpct">0% decoded</span><span id="ciphnext">–</span></p>
-      </section>
-      <section class="inst walls">
-        <h2>Pages</h2>
-        <ol class="fw" id="fw"></ol>
-      </section>
-      <section class="inst botnet">
-        <h2>The array</h2>
-        <canvas id="botnet" width="420" height="200"></canvas>
-        <p class="read"><span id="nodes">– receivers</span><span id="pkts">0 signals / min</span></p>
-      </section>
-    </aside>
-
-    <section class="win" id="win" hidden role="dialog" aria-labelledby="wintitle">
-      <header class="winbar"><h2 id="wintitle"></h2><span class="winsub" id="winsub"></span><button type="button" class="ghost sm" id="winclose">close</button></header>
-      <div class="winbody" id="winbody"></div>
-    </section>
-  </main>
-
-  <div class="grant" id="grant" hidden>
-    <div class="grant-in">
-      <p class="big" id="grantbig">Tuned in</p>
-      <p class="sub" id="grantsub"></p>
-      <p class="op" id="grantop"></p>
-      <div class="ca" id="ca" hidden>
-        <span class="sym" id="sym"></span>
-        <code id="catext"></code>
-        <div class="acts"><button type="button" id="copy">Copy CA</button><a id="trade" target="_blank" rel="noopener" hidden>Add a page</a></div>
-      </div>
-      <div class="acts"><button type="button" id="readlogs" class="ghost">Read the transmissions</button><button type="button" id="close" class="ghost" hidden>Back to the receiver</button></div>
-      <p class="fic">NIGHTJAR is fiction. The coin is a meme with no utility.</p>
-    </div>
+<header>
+  <div>
+    <div class="mark">WITNESS</div>
+    <h1>Every launch, watched in public.</h1>
+    <p class="lede">Most meme coins die on launch day, and a third of rugs trace back to creators who have done it before. This pad launches coins like any other, then keeps a permanent public record of how each one is run: creator history, launch-block wallets, signed pledges, and what happened to them.</p>
   </div>
+  <div class="actions">
+    <a class="btn solid" href="/launch">Launch a coin</a>
+    <button class="btn" type="button" id="open-charter">Read the rules</button>
+  </div>
+</header>
+<section class="stats" aria-label="Totals">
+  <div><b id="t-coins">0</b>coins watched</div>
+  <div><b id="t-active">0</b>pledges running</div>
+  <div><b id="t-kept">0</b>kept</div>
+  <div><b id="t-broken">0</b>broken</div>
+  <div><b id="t-alerts">0</b>alerts in 24 hours</div>
+</section>
+<main>
+  <section class="files" aria-labelledby="h-files">
+    <h2 id="h-files">Case files</h2>
+    <div id="files"><p class="empty">Loading…</p></div>
+  </section>
+  <section class="log" aria-labelledby="h-log">
+    <h2 id="h-log">The record</h2>
+    <ul class="alerts" id="alerts"></ul>
+  </section>
+</main>
+<footer>Grades describe what the chain shows right now. They are not advice and not a promise. Coins launched here belong to the people who launch them; they are memes with no utility. <a href="/verify">Verify the rules</a></footer>
 
-  <div class="intro" id="intro" hidden>
-    <button type="button" class="skip" id="introskip">skip intro</button>
-    <canvas class="dial" id="dial" aria-hidden="true"></canvas>
-    <div class="intro-in">
-      <div class="intro-text" id="introtext" aria-live="polite"></div>
-      <p class="intro-stat" id="introstat"></p>
-      <div class="choice" id="choice" hidden>
-        <button type="button" id="join">TUNE IN</button>
-        <button type="button" class="sleepbtn" id="sleep">TURN IT OFF</button>
-      </div>
-    </div>
-  </div>
-  <canvas class="rain" id="rain" hidden aria-hidden="true"></canvas>
-</div>
-<div class="asleep" id="asleep" hidden>
-  <div class="corp">
-    <h1>North Atlantic Weather Beacon WX-6977</h1>
-    <p class="tag">Automated maritime weather reports since 1977</p>
-    <div class="uc">This page is under construction</div>
-    <p>WX-6977 is an automated weather beacon. It transmits routine sea state and wind readings for shipping on 6.977 MHz.</p>
-    <p>The numbers are weather. There is nothing unusual about the numbers.</p>
-    <p class="nav"><span>Home</span> | <span>Frequencies</span> | <span>Sea State</span> | <span>Contact</span></p>
-    <hr>
-    <p class="small">You are listener number <span class="counter" id="counter">000000</span></p>
-    <p class="small">Best viewed in 800 x 600. Last updated 09/02/1999.</p>
-  </div>
-  <button type="button" class="wake" id="wake" aria-label="Turn the receiver back on"><i></i><span id="wakemsg"></span></button>
-</div>
-<div class="intr" id="intr" hidden role="alertdialog" aria-labelledby="intrhead" aria-describedby="intrtext">
-  <canvas id="intrcv" aria-hidden="true"></canvas>
-  <div class="intr-top"><p class="intr-head" id="intrhead">STATION INTERRUPTION</p><p class="intr-sub" id="intrsub">6.977 MHz</p></div>
-  <div class="intr-crawl"><span id="intrtext"></span></div>
-  <div class="intr-acts"><button type="button" class="ghost" id="intrsnd" hidden>Turn sound on</button><button type="button" id="intrclose">Back to the band</button></div>
-</div>
-<div class="toasts" id="toasts" aria-live="polite"></div>
-<script src="/matrix.js"></script>
-<script src="/programs.js"></script>
-<script src="/degen.js"></script>
-<script src="/radio.js"></script>
-<script src="/interrupt.js"></script>
-<script src="/clip.js"></script>
+<aside class="drawer" id="drawer" hidden aria-label="Case file"><button class="x" type="button" id="close" aria-label="Close">×</button><div id="file"></div></aside>
+<aside class="drawer" id="charter" hidden aria-label="The rules"><button class="x" type="button" id="close-charter" aria-label="Close">×</button>
+  <h3>The rules</h3>
+  <p class="note">The grading rules, as published. Each rule's SHA-256 hash is public and posted on-chain, so a change to the rules is visible to anyone.</p>
+  <ul class="charter" id="rules"></ul>
+</aside>
 <script>window.MF_THREE = '%THREE%';</script>
-<script src="/receiver.js" defer></script>
+<script src="/scene.js"></script>
 </body>
 </html>

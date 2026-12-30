@@ -67,3 +67,48 @@ fs.writeFileSync(file, JSON.stringify([
   await ev2.tick(); assert.strictEqual(ev2.list().length, 0);
   console.log('events ok');
 })().catch((e) => { console.error(e); process.exit(1); });
+
+// WITNESS conduct records (only on branches that have conduct.js).
+if (fs.existsSync(path.join(__dirname, '..', 'conduct.js'))) (async () => {
+  const cl = require('../conduct');
+  const cd = cl.makeConduct({ file: () => path.join(dir, 'conduct.json') });
+  const M = 'M'.repeat(32), base = { mintRevoked: true, freezeRevoked: true, top10Pct: 20 };
+  cd.update([{ mint: M, symbol: 'X', safety: Object.assign({ devPct: 8, launchHeldPct: 30 }, base) }]);
+  assert.strictEqual(cd.read().coins[M].peakDev, 8);
+  // The creator sells a quarter, then more than half: one alert per 25% step, never removed.
+  cd.update([{ mint: M, symbol: 'X', safety: Object.assign({ devPct: 5.9, launchHeldPct: 30 }, base) }]);
+  assert.strictEqual(cd.read().alerts.filter((a) => a.kind === 'devsell').length, 1);
+  cd.update([{ mint: M, symbol: 'X', safety: Object.assign({ devPct: 3, launchHeldPct: 10 }, base) }]);
+  let d = cd.read();
+  assert.strictEqual(d.alerts.filter((a) => a.kind === 'devsell').length, 2);
+  assert.strictEqual(d.alerts.filter((a) => a.kind === 'bundlesell').length, 1);
+  cd.update([{ mint: M, symbol: 'X', safety: Object.assign({ devPct: 8, launchHeldPct: 30 }, base) }]);
+  assert.strictEqual(cd.read().alerts.filter((a) => a.kind === 'devsell').length, 2);
+  // Flags and grades follow the published rules.
+  const f = cl.flagsOf({ mintRevoked: false, freezeRevoked: true, launchHeldPct: 25, devPct: 2, top10Pct: 10 }, { peakDev: 2 });
+  assert.deepStrictEqual(f.map((x) => x.k), ['mint', 'bundle']);
+  assert.strictEqual(cl.gradeOf(f, null), 'warning'); assert.strictEqual(cl.gradeOf([f[0]], null), 'watch'); assert.strictEqual(cl.gradeOf([], null), 'clean');
+  assert.strictEqual(cl.gradeOf([], { state: 'broken' }), 'broken');
+  // A pledge: one per coin, broken when the holding falls below the floor before the end date.
+  const P = 'P'.repeat(32);
+  cd.update([{ mint: P, symbol: 'P', safety: Object.assign({ devPct: 10, launchHeldPct: 0 }, base) }]);
+  assert.ok(cd.addPledge(P, { symbol: 'P', wallet: 'w', maxSellPct: 20, days: 7, until: Date.now() + 7 * 86400000, message: 'm', signature: 's' }));
+  assert.ok(!cd.addPledge(P, { maxSellPct: 100 }));
+  assert.strictEqual(cd.read().pledges[P].startDev, 10);
+  cd.update([{ mint: P, symbol: 'P', safety: Object.assign({ devPct: 8.5, launchHeldPct: 0 }, base) }]);
+  assert.strictEqual(cd.read().pledges[P].state, 'active');
+  cd.update([{ mint: P, symbol: 'P', safety: Object.assign({ devPct: 7.5, launchHeldPct: 0 }, base) }]);
+  d = cd.read(); assert.strictEqual(d.pledges[P].state, 'broken'); assert.ok(d.alerts.some((a) => a.kind === 'broken' && a.mint === P));
+  cd.update([{ mint: P, symbol: 'P', safety: Object.assign({ devPct: 10, launchHeldPct: 0 }, base) }]);
+  assert.strictEqual(cd.read().pledges[P].state, 'broken');
+  // A pledge that reaches its end date is kept.
+  const K = 'K'.repeat(32);
+  cd.update([{ mint: K, symbol: 'K', safety: Object.assign({ devPct: 5, launchHeldPct: 0 }, base) }]);
+  cd.addPledge(K, { symbol: 'K', wallet: 'w', maxSellPct: 0, days: 1, until: Date.now() - 1, message: 'm', signature: 's' });
+  cd.update([{ mint: K, symbol: 'K', safety: Object.assign({ devPct: 5, launchHeldPct: 0 }, base) }]);
+  assert.strictEqual(cd.read().pledges[K].state, 'kept');
+  // The pledge message names the coin, the terms and the nonce.
+  const msg = cd.pledgeText('h', P, 'P', 20, 7, 'n1');
+  assert.ok(/at most 20% of my holding in the next 7 days/.test(msg) && msg.includes(P) && msg.includes('Nonce: n1'));
+  console.log('conduct ok');
+})().catch((e) => { console.error(e); process.exit(1); });
