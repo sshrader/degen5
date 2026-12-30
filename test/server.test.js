@@ -498,7 +498,7 @@ function check(label, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + label 
 
   // The story engine: chapters with public hashes, fair events, the verify page and holder consoles.
   const chs = await (await fetch(base + '/api/chapters')).json();
-  check('chapters list every hash and open only the first', Array.isArray(chs.chapters) && chs.chapters.length >= 2 && chs.chapters.every((c) => /^[0-9a-f]{64}$/.test(c.hash)) && chs.chapters[0].open && chs.chapters[0].text && !chs.chapters[chs.chapters.length - 1].text);
+  check('chapters list every hash and send text only for open ones', Array.isArray(chs.chapters) && chs.chapters.length >= 2 && chs.chapters.every((c) => /^[0-9a-f]{64}$/.test(c.hash)) && chs.chapters[0].open && chs.chapters[0].text && chs.chapters.every((c) => c.open || (!c.text && !c.title)));
   const c0 = chs.chapters[0];
   check('an open chapter matches its hash', crypto.createHash('sha256').update(c0.id + '\n' + c0.title + '\n' + c0.text).digest('hex') === c0.hash);
   const evs = await (await fetch(base + '/api/events')).json();
